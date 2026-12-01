@@ -550,7 +550,7 @@
 
   <div id="vAuth" class="page active">
     <h2>เข้าสู่ระบบ</h2>
-    <p class="lead">บันทึกค่าดัชนีมวลกาย ติดตามกราฟพัฒนาการ และจัดเซ็ตอาหารรายวัน</p>
+    <p class="lead">บันทึกค่าดัชนีมวลกาย ติดตามกราฟพัฒนาการ และจัดสัดส่วนอาหารรายวัน</p>
 
     <div class="tabs">
       <button type="button" class="tab active" id="tLogin" onclick="setAuthMode('login')">เข้าสู่ระบบ</button>
@@ -606,7 +606,7 @@
             <td><span class="badge-status" style="background:var(--purple);">น้ำหนักเกิน</span></td>
             <td>25.0 - 29.9</td>
             <td>24.0 - 28.9</td>
-            <td>คุมคาร์บและน้ำตาล</td>
+            <td>คุมแป้งและน้ำตาล</td>
           </tr>
           <tr>
             <td><span class="badge-status" style="background:var(--pink);">โรคอ้วน</span></td>
@@ -618,14 +618,14 @@
       </table>
     </div>
 
-    <button class="btn bg-purple" onclick="go('vForm')">คำนวณ BMI และจัดกล่องข้าว Bento</button>
+    <button class="btn bg-purple" onclick="go('vForm')">คำนวณ BMI และจัดเซ็ตอาหาร Fit Portion</button>
     <button class="btn bg-blue" onclick="openStats()">ดูกราฟสถิติ BMI</button>
     <button class="btn bg-green" onclick="openRank()">อันดับสุขภาพ (Leaderboard)</button>
   </div>
 
   <div id="vForm" class="page">
     <h2>ข้อมูลร่างกาย</h2>
-    <p class="lead">ระบุสัดส่วนปัจจุบันเพื่อบันทึกสถิติและคำนวณปริมาณอาหารแต่ละมื้อ</p>
+    <p class="lead">ระบุสัดส่วนปัจจุบันเพื่อบันทึกสถิติและจัดชุดอาหารที่เหมาะสม</p>
 
     <div class="group">
       <label>เพศ</label>
@@ -649,7 +649,7 @@
     <div class="group">
       <label>ข้อจำกัดด้านการแพ้อาหาร</label>
       <div class="allergy-grid">
-        <label><input type="checkbox" class="alg" value="seafood"> อาหารทะเล</label>
+        <label><input type="checkbox" class="alg" value="seafood"> อาหารทะเล / กะปิ</label>
         <label><input type="checkbox" class="alg" value="nut"> ถั่วทุกชนิด</label>
         <label><input type="checkbox" class="alg" value="egg"> ไข่</label>
         <label><input type="checkbox" class="alg" value="milk"> นมวัว / แลคโตส</label>
@@ -678,16 +678,15 @@
       </div>
     </div>
 
-    <label>ปริมาณอาหารที่แนะนำในแต่ละมื้อ</label>
+    <label>การกระจายพลังงานที่แนะนำในแต่ละมื้อ</label>
     <div class="table-box">
       <table>
         <thead>
           <tr>
             <th>มื้ออาหาร</th>
-            <th>พลังงาน</th>
-            <th>คาร์บ</th>
-            <th>โปรตีน</th>
-            <th>ผัก</th>
+            <th>สัดส่วนพลังงาน</th>
+            <th>พลังงานแนะนำ</th>
+            <th>แนวทางการจัดจาน</th>
           </tr>
         </thead>
         <tbody id="tbMeals"></tbody>
@@ -695,8 +694,8 @@
     </div>
 
     <div class="bento-header-bar">
-      <label style="margin:0;">ตัวอย่างการจัดกล่องข้าว Bento (แคลอรีตรงตามเมนูที่สุ่มได้)</label>
-      <span class="bento-total-badge" id="bentoTotalKcal">รวมทั้งกล่อง: 0 kcal</span>
+      <label style="margin:0;">ตัวอย่างการจัดชุดอาหาร 1 มื้อ (ตามหลักโภชนาการจริง)</label>
+      <span class="bento-total-badge" id="bentoTotalKcal">รวมทั้งชุด: 0 kcal</span>
     </div>
 
     <div class="bento-board">
@@ -704,7 +703,7 @@
         <div class="card-dish">
           <div>
             <div class="slot-top-row">
-              <span class="pill p-pink">จานหลัก</span>
+              <span class="pill p-pink">กับข้าวจานหลัก</span>
               <span class="kcal-tag" id="kMain">0 kcal</span>
             </div>
             <p class="dish-name" id="fMain"></p>
@@ -721,7 +720,7 @@
           <div class="card-dish">
             <div>
               <div class="slot-top-row">
-                <span class="pill p-purple">เครื่องเคียง</span>
+                <span class="pill p-purple">ข้าว / เครื่องเคียง</span>
                 <span class="kcal-tag" id="kSide">0 kcal</span>
               </div>
               <p class="dish-name" id="fSide"></p>
@@ -737,7 +736,7 @@
           <div class="card-dish">
             <div>
               <div class="slot-top-row">
-                <span class="pill p-green">ผักและไฟเบอร์</span>
+                <span class="pill p-green">ผักเคียงและไฟเบอร์</span>
                 <span class="kcal-tag" id="kVeg">0 kcal</span>
               </div>
               <p class="dish-name" id="fVeg"></p>
@@ -864,58 +863,51 @@ let authMode = 'login';
 let activeUser = null;
 let chartObj = null;
 let selectedMenus = {
-  main: { name: '', kcal: 0 },
-  side: { name: '', kcal: 0 },
-  veg: { name: '', kcal: 0 },
-  snack: { name: '', kcal: 0 }
+  main: { name: '', kcal: 0, portion: '' },
+  side: { name: '', kcal: 0, portion: '' },
+  veg: { name: '', kcal: 0, portion: '' },
+  snack: { name: '', kcal: 0, portion: '' }
 };
-let weightRules = {};
 let userAllergies = [];
 
 const menuPool = {
   main: [
-    { name: "ไก่ต้มขมิ้น", kcal: 175, tags: [] },
-    { name: "ไก่ต้มส้มแขก", kcal: 170, tags: ["seafood"] },
-    { name: "แกงเลียงผักรวมไก่สับ/เห็ดรวม", kcal: 120, tags: ["seafood", "wheat"] },
-    { name: "ต้มแซ่บกระดูกอ่อนหมู/อกไก่", kcal: 170, tags: [] },
-    { name: "คั่วกลิ้งอกไก่สับ/หมูสันใน", kcal: 205, tags: ["nut"] },
-    { name: "ผัดสะตออกไก่", kcal: 215, tags: ["seafood"] },
-    { name: "ผักกูดผัดพริกกระเทียม", kcal: 110, tags: [] },
-    { name: "ผัดเผ็ดไก่บ้าน", kcal: 200, tags: ["seafood"] },
-    { name: "ยำมะม่วงเบาไก่ฉีก", kcal: 170, tags: ["wheat"] },
-    { name: "ไก่ย่างขมิ้น (ลอกหนัง)", kcal: 190, tags: ["seafood"] },
-    { name: "แกงจืดไข่น้ำ", kcal: 140, tags: ["egg", "nut", "wheat"] }
+    { name: "ไก่ต้มขมิ้น", kcal: 175, portion: "1 ถ้วย (เนื้ออก/สะโพกไม่ติดหนัง)", tags: [] },
+    { name: "ไก่ต้มส้มแขก", kcal: 170, portion: "1 ถ้วย (รสเปรี้ยวกลมกล่อม ไม่ใส่น้ำตาล)", tags: [] },
+    { name: "แกงเลียงผักรวมไก่สับ/เห็ดรวม", kcal: 120, portion: "1 ถ้วย (มีส่วนผสมของกะปิ)", tags: ["seafood"] },
+    { name: "ต้มแซ่บกระดูกอ่อนหมู/อกไก่", kcal: 170, portion: "1 ถ้วย (ซดน้ำซุปสมุนไพร)", tags: [] },
+    { name: "คั่วกลิ้งอกไก่สับ/หมูสันใน", kcal: 205, portion: "1 จานเล็ก (พริกแกงใต้ผสมกะปิ)", tags: ["seafood"] },
+    { name: "ผัดสะตออกไก่", kcal: 215, portion: "1 จานเล็ก (ผัดน้ำมันน้อย/กะปิ)", tags: ["seafood"] },
+    { name: "ผักกูดผัดพริกกระเทียม", kcal: 110, portion: "1 จาน (ผัดน้ำ/น้ำมันรำข้าว 1 ช้อนชา)", tags: [] },
+    { name: "ผัดเผ็ดไก่บ้าน", kcal: 200, portion: "1 จานเล็ก (พริกแกงใต้)", tags: ["seafood"] },
+    { name: "ยำมะม่วงเบาไก่ฉีก", kcal: 170, portion: "1 จาน (โรยถั่วลิสงคั่ว)", tags: ["nut"] },
+    { name: "ไก่ย่างขมิ้น (ลอกหนัง)", kcal: 190, portion: "1 ชิ้นกลาง (ประมาณ 120 กรัม)", tags: [] },
+    { name: "แกงจืดไข่น้ำ", kcal: 140, portion: "1 ถ้วย (ไข่ไก่ 1 ฟอง + ผักกาดขาว)", tags: ["egg"] }
   ],
   side: [
-    { name: "ไข่ต้มยางมะตูม 1 ฟอง", kcal: 75, tags: ["egg"] },
-    { name: "เต้าหู้ขาวนึ่งซีอิ๊วญี่ปุ่น", kcal: 85, tags: [] },
-    { name: "ไข่ตุ๋นทรงเครื่องอกไก่สับ", kcal: 110, tags: ["egg"] },
-    { name: "เต้าหู้เหลืองผัดถั่วงอก", kcal: 120, tags: [] },
-    { name: "ไข่ดาวน้ำ", kcal: 70, tags: ["egg"] },
-    { name: "ถั่วแระญี่ปุ่นต้มเกลือ", kcal: 95, tags: ["nut"] },
-    { name: "ลูกชิ้นอกไก่ลวกจิ้ม", kcal: 105, tags: [] }
+    { name: "ข้าวกล้องหอมมะลิ 1.5 ทัพพี", kcal: 120, portion: "คาร์โบไฮเดรตเชิงซ้อน อิ่มนาน", tags: [] },
+    { name: "ข้าวไรซ์เบอร์รี่ 1.5 ทัพพี", kcal: 120, portion: "อุดมด้วยสารต้านอนุมูลอิสระ", tags: [] },
+    { name: "ไข่ต้มยางมะตูม 1 ฟอง + ข้าวกล้อง 1 ทัพพี", kcal: 155, portion: "เสริมโปรตีนคุณภาพดี", tags: ["egg"] },
+    { name: "เต้าหู้ขาวนึ่งซีอิ๊ว + ข้าวสวย 1 ทัพพี", kcal: 150, portion: "โปรตีนจากพืช ย่อยง่าย", tags: [] },
+    { name: "ขนมจีนเส้นสด 1 จับ + ไข่ต้ม 1 ฟอง", kcal: 165, portion: "เหมาะทานคู่แกงใต้หรือคั่วกลิ้ง", tags: ["egg"] }
   ],
   veg: [
-    { name: "บล็อคโคลี่และแครอทลวก", kcal: 55, tags: [] },
-    { name: "หน่อไม้ฝรั่งผัดเห็ดออรินจิ", kcal: 70, tags: [] },
-    { name: "กะหล่ำปลีตุ๋นเห็ดหอม", kcal: 65, tags: [] },
-    { name: "ผักกวางตุ้งฮ่องเต้นึ่งกระเทียม", kcal: 60, tags: [] },
-    { name: "ฟักทองญี่ปุ่นนึ่ง", kcal: 80, tags: [] },
-    { name: "สลัดผักรวมน้ำใส", kcal: 50, tags: [] }
+    { name: "ผักเหนาะปักษ์ใต้สด (แตงกวา ถั่วฝักยาว มะเขือ)", kcal: 40, portion: "1 จานเคียง เพิ่มกากใยอาหาร", tags: [] },
+    { name: "บล็อคโคลี่และแครอทลวก", kcal: 50, portion: "1 ถ้วยเล็ก วิตามินซีสูง", tags: [] },
+    { name: "กะหล่ำปลีและฟักทองนึ่ง", kcal: 65, portion: "1 ถ้วยเล็ก หวานธรรมชาติ", tags: [] },
+    { name: "แตงกวาญี่ปุ่นและผักกาดหอมสด", kcal: 30, portion: "1 จานเคียง ช่วยลดความเผ็ด", tags: [] }
   ],
   snack: [
-    { name: "แอปเปิ้ลเขียว 1 ลูก", kcal: 80, tags: [] },
-    { name: "ฝรั่งกิมจูหั่นชิ้น", kcal: 65, tags: [] },
-    { name: "แก้วมังกรเนื้อขาว", kcal: 75, tags: [] },
-    { name: "โยเกิร์ตธรรมชาติ 0%", kcal: 90, tags: ["milk"] },
-    { name: "กล้วยหอมทอง 1 ลูก", kcal: 105, tags: [] },
-    { name: "ส้มสายน้ำผึ้ง 2 ลูก", kcal: 85, tags: [] },
-    { name: "เมล็ดอัลมอนด์อบ 1 กำมือ", kcal: 140, tags: ["nut"] }
+    { name: "ฝรั่งกิมจูสด 1/2 ลูก", kcal: 60, portion: "น้ำตาลต่ำ วิตามินซีสูง", tags: [] },
+    { name: "ชมพู่ทับทิมจันทร์ 2 ลูก", kcal: 55, portion: "สดชื่น ฉ่ำน้ำ แคลอรีต่ำ", tags: [] },
+    { name: "แก้วมังกรเนื้อขาว 1/2 ลูก", kcal: 70, portion: "ช่วยเรื่องระบบขับถ่าย", tags: [] },
+    { name: "แอปเปิ้ลเขียว 1 ลูกเล็ก", kcal: 75, portion: "กากใยสูง ช่วยคุมระดับน้ำตาล", tags: [] },
+    { name: "โยเกิร์ตรสธรรมชาติไขมัน 0%", kcal: 85, portion: "1 ถ้วย เสริมโพรไบโอติกส์", tags: ["milk"] }
   ]
 };
 
 window.addEventListener('DOMContentLoaded', () => {
-  const saved = localStorage.getItem('bb_session');
+  const saved = localStorage.getItem('fp_session');
   if (saved) {
     activeUser = saved;
     document.getElementById('navUser').innerText = activeUser;
@@ -1012,11 +1004,11 @@ function submitAuth() {
     }
   }
 
-  const db = JSON.parse(localStorage.getItem('bb_users') || '{}');
+  const db = JSON.parse(localStorage.getItem('fp_users') || '{}');
   if (authMode === 'register') {
     if (db[u]) { alert('ชื่อผู้ใช้นี้ถูกใช้ไปแล้ว'); return; }
     db[u] = { pass: p, logs: [] };
-    localStorage.setItem('bb_users', JSON.stringify(db));
+    localStorage.setItem('fp_users', JSON.stringify(db));
     startSession(u);
   } else {
     if (!db[u] || db[u].pass !== p) { alert('ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง'); return; }
@@ -1026,7 +1018,7 @@ function submitAuth() {
 
 function startSession(u) {
   activeUser = u;
-  localStorage.setItem('bb_session', u);
+  localStorage.setItem('fp_session', u);
   document.getElementById('navUser').innerText = u;
   document.getElementById('userChip').style.display = 'flex';
   document.getElementById('inUser').value = '';
@@ -1038,7 +1030,7 @@ function startSession(u) {
 
 function doLogout() {
   activeUser = null;
-  localStorage.removeItem('bb_session');
+  localStorage.removeItem('fp_session');
   document.getElementById('userChip').style.display = 'none';
   go('vAuth');
 }
@@ -1058,39 +1050,31 @@ function runCalc() {
     tdee = w * 24 * 1.2;
     if (bmi < 20.0) {
       status = 'น้ำหนักน้อยกว่าเกณฑ์'; bg = 'var(--amber)';
-      weightRules = { main: 'คาร์บ 180g + เนื้อ 150g', side: 'โปรตีน 90g', veg: 'ผัก 120g', snack: '90g' };
-      tips = ['เพิ่มปริมาณโปรตีนในทุกมื้ออาหาร', 'ฝึกเวทเทรนนิ่งเพื่อสร้างมวลกล้ามเนื้อ'];
+      tips = ['เพิ่มปริมาณโปรตีนและข้าวในแต่ละมื้อ', 'ฝึกเวทเทรนนิ่งเพื่อเสริมสร้างมวลกล้ามเนื้อ'];
     } else if (bmi < 25.0) {
       status = 'สมส่วน สุขภาพดี'; bg = 'var(--green)';
-      weightRules = { main: 'คาร์บ 150g + เนื้อ 130g', side: 'โปรตีน 70g', veg: 'ผัก 120g', snack: '80g' };
-      tips = ['รักษาสัดส่วนสารอาหารให้คงที่', 'ออกกำลังกายแบบคาร์ดิโอ 150 นาทีต่อสัปดาห์'];
+      tips = ['รักษาสัดส่วนสารอาหารให้สมดุลต่อเนื่อง', 'ออกกำลังกายแบบคาร์ดิโอ 150 นาทีต่อสัปดาห์'];
     } else if (bmi < 30.0) {
       status = 'น้ำหนักเกินเกณฑ์'; bg = 'var(--purple)';
-      weightRules = { main: 'คาร์บ 100g + เนื้อ 130g', side: 'โปรตีน 60g', veg: 'ผัก 160g', snack: '50g' };
-      tips = ['ลดอาหารทอดและเครื่องดื่มที่มีน้ำตาล', 'เพิ่มสัดส่วนผักใบเขียวในมื้อเย็น'];
+      tips = ['ลดอาหารทอดและเครื่องดื่มที่มีน้ำตาล', 'เน้นกับข้าวประเภทต้ม ย่าง ยำ และเพิ่มผักสด'];
     } else {
       status = 'ภาวะโรคอ้วน'; bg = 'var(--pink)';
-      weightRules = { main: 'คาร์บ 70g + เนื้อ 140g', side: 'โปรตีน 60g', veg: 'ผัก 200g', snack: '50g' };
       tips = ['หลีกเลี่ยงแป้งขัดขาวและน้ำหวานเด็ดขาด', 'เริ่มออกกำลังกายด้วยการเดินเร็วหรือว่ายน้ำ'];
     }
   } else {
     tdee = w * 22 * 1.2;
     if (bmi < 18.5) {
       status = 'น้ำหนักน้อยกว่าเกณฑ์'; bg = 'var(--amber)';
-      weightRules = { main: 'คาร์บ 140g + เนื้อ 110g', side: 'โปรตีน 70g', veg: 'ผัก 100g', snack: '70g' };
-      tips = ['เน้นอาหารที่ให้พลังงานและธาตุเหล็กสูง', 'เสริมไขมันดีจากถั่วและอะโวคาโด'];
+      tips = ['เน้นอาหารที่ให้พลังงานและโปรตีนสูง', 'เสริมไขมันดีจากถั่วและอะโวคาโด'];
     } else if (bmi < 24.0) {
       status = 'สมส่วน สุขภาพดี'; bg = 'var(--green)';
-      weightRules = { main: 'คาร์บ 120g + เนื้อ 100g', side: 'โปรตีน 50g', veg: 'ผัก 100g', snack: '60g' };
       tips = ['ควบคุมปริมาณน้ำตาลและโซเดียม', 'ออกกำลังกายแบบเวทบอดี้เวทเพื่อความกระชับ'];
     } else if (bmi < 29.0) {
       status = 'น้ำหนักเกินเกณฑ์'; bg = 'var(--purple)';
-      weightRules = { main: 'คาร์บ 80g + เนื้อ 100g', side: 'โปรตีน 40g', veg: 'ผัก 140g', snack: '40g' };
-      tips = ['งดเครื่องดื่มชานมและเบเกอรี่', 'เน้นการออกกำลังกายแบบแอโรบิกต่อเนื่อง'];
+      tips = ['งดเครื่องดื่มชานมและเบเกอรี่', 'เลือกทานเมนูต้ม นึ่ง ยำ และเพิ่มผักเคียงในมื้อเย็น'];
     } else {
       status = 'ภาวะโรคอ้วน'; bg = 'var(--pink)';
-      weightRules = { main: 'คาร์บ 50g + เนื้อ 110g', side: 'โปรตีน 40g', veg: 'ผัก 180g', snack: '30g' };
-      tips = ['ปรับลดปริมาณคาร์โบไฮเดรตลงครึ่งหนึ่ง', 'เดินออกกำลังกายสม่ำเสมอทุกวัน'];
+      tips = ['ปรับลดปริมาณข้าวลงครึ่งหนึ่งและเน้นผักใบเขียว', 'เดินออกกำลังกายสม่ำเสมอทุกวัน'];
     }
   }
 
@@ -1102,22 +1086,18 @@ function runCalc() {
   document.getElementById('valCal').innerText = `${totalKcal} kcal`;
 
   const splits = [
-    { label: 'มื้อเช้า (30%)', r: 0.30 },
-    { label: 'มื้อกลางวัน (40%)', r: 0.40 },
-    { label: 'มื้อเย็น (30%)', r: 0.30 }
+    { label: 'มื้อเช้า', pct: '30%', r: 0.30, guide: 'เน้นโปรตีน + คาร์บเชิงซ้อน' },
+    { label: 'มื้อกลางวัน', pct: '40%', r: 0.40, guide: 'กับข้าวหลัก + ข้าว + ผักเคียง' },
+    { label: 'มื้อเย็น', pct: '30%', r: 0.30, guide: 'เน้นกับข้าวย่อยง่าย + ผัก' }
   ];
 
   document.getElementById('tbMeals').innerHTML = splits.map(s => {
     const kcal = Math.round(totalKcal * s.r);
-    const c = Math.round((kcal * 0.45) / 4);
-    const p = Math.round((kcal * 0.30) / 4);
-    const v = Math.round(s.r * (gender === 'ชาย' ? 400 : 320));
     return `<tr>
       <td style="text-align:left; font-weight:600;">${s.label}</td>
-      <td style="font-weight:600;">${kcal} kcal</td>
-      <td>${c}g</td>
-      <td>${p}g</td>
-      <td style="font-weight:600;">${v}g</td>
+      <td>${s.pct}</td>
+      <td style="font-weight:700;">${kcal} kcal</td>
+      <td style="text-align:left; color:var(--subtext);">${s.guide}</td>
     </tr>`;
   }).join('');
 
@@ -1134,32 +1114,32 @@ function updateBentoTotal() {
     (selectedMenus.side.kcal || 0) +
     (selectedMenus.veg.kcal || 0) +
     (selectedMenus.snack.kcal || 0);
-  document.getElementById('bentoTotalKcal').innerText = `รวมทั้งกล่อง: ${sum} kcal`;
+  document.getElementById('bentoTotalKcal').innerText = `รวมทั้งชุด: ${sum} kcal`;
 }
 
 function spinSlot(type) {
   const list = menuPool[type].filter(item => !item.tags.some(t => userAllergies.includes(t)));
-  const safeList = list.length ? list : [{ name: 'ข้าวกล้อง + ผักนึ่งรวมมิตร', kcal: 240, tags: [] }];
+  const safeList = list.length ? list : [{ name: 'ไก่ต้มขมิ้น', kcal: 175, portion: '1 ถ้วย', tags: [] }];
   const picked = safeList[Math.floor(Math.random() * safeList.length)];
 
-  selectedMenus[type] = { name: picked.name, kcal: picked.kcal };
+  selectedMenus[type] = { name: picked.name, kcal: picked.kcal, portion: picked.portion };
 
   if (type === 'main') {
     document.getElementById('fMain').innerText = picked.name;
     document.getElementById('kMain').innerText = `${picked.kcal} kcal`;
-    document.getElementById('wMain').innerText = weightRules.main;
+    document.getElementById('wMain').innerText = picked.portion;
   } else if (type === 'side') {
     document.getElementById('fSide').innerText = picked.name;
     document.getElementById('kSide').innerText = `${picked.kcal} kcal`;
-    document.getElementById('wSide').innerText = weightRules.side;
+    document.getElementById('wSide').innerText = picked.portion;
   } else if (type === 'veg') {
     document.getElementById('fVeg').innerText = picked.name;
     document.getElementById('kVeg').innerText = `${picked.kcal} kcal`;
-    document.getElementById('wVeg').innerText = weightRules.veg;
+    document.getElementById('wVeg').innerText = picked.portion;
   } else if (type === 'snack') {
     document.getElementById('fSnack').innerText = picked.name;
     document.getElementById('kSnack').innerText = `${picked.kcal} kcal`;
-    document.getElementById('wSnack').innerText = weightRules.snack;
+    document.getElementById('wSnack').innerText = picked.portion;
   }
 
   updateBentoTotal();
@@ -1172,9 +1152,8 @@ function spinAll() {
 function getCleanKeyword(type) {
   const raw = (selectedMenus[type] && selectedMenus[type].name) ? selectedMenus[type].name : '';
   if (!raw) return 'อาหารคลีน';
-  const parts = raw.split('+');
-  const keyword = parts.length > 1 ? parts[1].trim() : parts[0].trim();
-  return keyword.replace(/\d+\s*(ลูก|ฟอง|กำมือ)/g, '').trim();
+  const mainPart = raw.split('+')[0].split('/')[0].trim();
+  return mainPart.replace(/\(.*?\)/g, '').replace(/\d+(\.\d+)?\s*(ทัพพี|ฟอง|จับ|ลูก|ชิ้น|กำมือ)/g, '').trim();
 }
 
 function openDishMap(type) {
@@ -1193,7 +1172,7 @@ function orderDish(type, platform) {
 
 function saveLog(w, h, bmi, gender) {
   if (!activeUser) return;
-  const db = JSON.parse(localStorage.getItem('bb_users') || '{}');
+  const db = JSON.parse(localStorage.getItem('fp_users') || '{}');
   if (!db[activeUser]) return;
 
   const now = new Date();
@@ -1209,7 +1188,7 @@ function saveLog(w, h, bmi, gender) {
     bmi: parseFloat(bmi.toFixed(2)),
     gender: gender
   });
-  localStorage.setItem('bb_users', JSON.stringify(db));
+  localStorage.setItem('fp_users', JSON.stringify(db));
 }
 
 function openStats() {
@@ -1219,7 +1198,7 @@ function openStats() {
 }
 
 function renderHistoryTable() {
-  const db = JSON.parse(localStorage.getItem('bb_users') || '{}');
+  const db = JSON.parse(localStorage.getItem('fp_users') || '{}');
   const logs = (db[activeUser] && db[activeUser].logs) ? db[activeUser].logs : [];
   const tb = document.getElementById('tbHist');
 
@@ -1244,7 +1223,7 @@ function switchChart(mode) {
   document.getElementById('tabMonth').classList.toggle('active', mode === 'monthly');
   document.getElementById('monthSummaryBox').style.display = mode === 'monthly' ? 'grid' : 'none';
 
-  const db = JSON.parse(localStorage.getItem('bb_users') || '{}');
+  const db = JSON.parse(localStorage.getItem('fp_users') || '{}');
   const logs = (db[activeUser] && db[activeUser].logs) ? db[activeUser].logs : [];
 
   const ctx = document.getElementById('bmiChart').getContext('2d');
@@ -1364,17 +1343,17 @@ function switchChart(mode) {
 function wipeHistory() {
   if (!activeUser) return;
   if (confirm('ยืนยันการลบประวัติ BMI ทั้งหมดของคุณ?')) {
-    const db = JSON.parse(localStorage.getItem('bb_users') || '{}');
+    const db = JSON.parse(localStorage.getItem('fp_users') || '{}');
     if (db[activeUser]) {
       db[activeUser].logs = [];
-      localStorage.setItem('bb_users', JSON.stringify(db));
+      localStorage.setItem('fp_users', JSON.stringify(db));
       openStats();
     }
   }
 }
 
 function openRank() {
-  const db = JSON.parse(localStorage.getItem('bb_users') || '{}');
+  const db = JSON.parse(localStorage.getItem('fp_users') || '{}');
   const list = [];
 
   Object.keys(db).forEach(u => {
