@@ -398,8 +398,7 @@
   .p-green { background: var(--green); }
   .p-blue { background: var(--blue); }
 
-  .dish-name { font-size: 14px; font-weight: 600; margin: 0 0 4px 0; line-height: 1.4; }
-  .dish-gram { font-size: 12px; color: var(--subtext); margin: 0 0 10px 0; }
+  .dish-name { font-size: 14px; font-weight: 600; margin: 0 0 10px 0; line-height: 1.4; }
 
   .btn-reroll {
     position: absolute;
@@ -707,7 +706,6 @@
               <span class="kcal-tag" id="kMain">0 kcal</span>
             </div>
             <p class="dish-name" id="fMain"></p>
-            <p class="dish-gram" id="wMain"></p>
           </div>
           <button class="btn-reroll" onclick="spinSlot('main')" title="สุ่มจานหลักใหม่">↻</button>
           <div class="dish-actions">
@@ -724,7 +722,6 @@
                 <span class="kcal-tag" id="kSide">0 kcal</span>
               </div>
               <p class="dish-name" id="fSide"></p>
-              <p class="dish-gram" id="wSide"></p>
             </div>
             <button class="btn-reroll" onclick="spinSlot('side')" title="สุ่มเครื่องเคียงใหม่">↻</button>
             <div class="dish-actions">
@@ -740,7 +737,6 @@
                 <span class="kcal-tag" id="kVeg">0 kcal</span>
               </div>
               <p class="dish-name" id="fVeg"></p>
-              <p class="dish-gram" id="wVeg"></p>
             </div>
             <button class="btn-reroll" onclick="spinSlot('veg')" title="สุ่มเมนูผักใหม่">↻</button>
             <div class="dish-actions">
@@ -758,7 +754,6 @@
             <span class="kcal-tag" id="kSnack">0 kcal</span>
           </div>
           <p class="dish-name" id="fSnack"></p>
-          <p class="dish-gram" id="wSnack"></p>
         </div>
         <button class="btn-reroll" onclick="spinSlot('snack')" title="สุ่มของว่างใหม่">↻</button>
         <div class="dish-actions">
@@ -863,46 +858,46 @@ let authMode = 'login';
 let activeUser = null;
 let chartObj = null;
 let selectedMenus = {
-  main: { name: '', kcal: 0, portion: '' },
-  side: { name: '', kcal: 0, portion: '' },
-  veg: { name: '', kcal: 0, portion: '' },
-  snack: { name: '', kcal: 0, portion: '' }
+  main: { name: '', kcal: 0 },
+  side: { name: '', kcal: 0 },
+  veg: { name: '', kcal: 0 },
+  snack: { name: '', kcal: 0 }
 };
 let userAllergies = [];
 
 const menuPool = {
   main: [
-    { name: "ไก่ต้มขมิ้น", kcal: 175, portion: "1 ถ้วย (เนื้ออก/สะโพกไม่ติดหนัง)", tags: [] },
-    { name: "ไก่ต้มส้มแขก", kcal: 170, portion: "1 ถ้วย (รสเปรี้ยวกลมกล่อม ไม่ใส่น้ำตาล)", tags: [] },
-    { name: "แกงเลียงผักรวมไก่สับ/เห็ดรวม", kcal: 120, portion: "1 ถ้วย (มีส่วนผสมของกะปิ)", tags: ["seafood"] },
-    { name: "ต้มแซ่บกระดูกอ่อนหมู/อกไก่", kcal: 170, portion: "1 ถ้วย (ซดน้ำซุปสมุนไพร)", tags: [] },
-    { name: "คั่วกลิ้งอกไก่สับ/หมูสันใน", kcal: 205, portion: "1 จานเล็ก (พริกแกงใต้ผสมกะปิ)", tags: ["seafood"] },
-    { name: "ผัดสะตออกไก่", kcal: 215, portion: "1 จานเล็ก (ผัดน้ำมันน้อย/กะปิ)", tags: ["seafood"] },
-    { name: "ผักกูดผัดพริกกระเทียม", kcal: 110, portion: "1 จาน (ผัดน้ำ/น้ำมันรำข้าว 1 ช้อนชา)", tags: [] },
-    { name: "ผัดเผ็ดไก่บ้าน", kcal: 200, portion: "1 จานเล็ก (พริกแกงใต้)", tags: ["seafood"] },
-    { name: "ยำมะม่วงเบาไก่ฉีก", kcal: 170, portion: "1 จาน (โรยถั่วลิสงคั่ว)", tags: ["nut"] },
-    { name: "ไก่ย่างขมิ้น (ลอกหนัง)", kcal: 190, portion: "1 ชิ้นกลาง (ประมาณ 120 กรัม)", tags: [] },
-    { name: "แกงจืดไข่น้ำ", kcal: 140, portion: "1 ถ้วย (ไข่ไก่ 1 ฟอง + ผักกาดขาว)", tags: ["egg"] }
+    { name: "ไก่ต้มขมิ้น", kcal: 175, tags: [] },
+    { name: "ไก่ต้มส้มแขก", kcal: 170, tags: [] },
+    { name: "แกงเลียงผักรวมไก่สับ/เห็ดรวม", kcal: 120, tags: ["seafood"] },
+    { name: "ต้มแซ่บกระดูกอ่อนหมู/อกไก่", kcal: 170, tags: [] },
+    { name: "คั่วกลิ้งอกไก่สับ/หมูสันใน", kcal: 205, tags: ["seafood"] },
+    { name: "ผัดสะตออกไก่", kcal: 215, tags: ["seafood"] },
+    { name: "ผักกูดผัดพริกกระเทียม", kcal: 110, tags: [] },
+    { name: "ผัดเผ็ดไก่บ้าน", kcal: 200, tags: ["seafood"] },
+    { name: "ยำมะม่วงเบาไก่ฉีก", kcal: 170, tags: ["nut"] },
+    { name: "ไก่ย่างขมิ้น (ลอกหนัง)", kcal: 190, tags: [] },
+    { name: "แกงจืดไข่น้ำ", kcal: 140, tags: ["egg"] }
   ],
   side: [
-    { name: "ข้าวกล้องหอมมะลิ 1.5 ทัพพี", kcal: 120, portion: "คาร์โบไฮเดรตเชิงซ้อน อิ่มนาน", tags: [] },
-    { name: "ข้าวไรซ์เบอร์รี่ 1.5 ทัพพี", kcal: 120, portion: "อุดมด้วยสารต้านอนุมูลอิสระ", tags: [] },
-    { name: "ไข่ต้มยางมะตูม 1 ฟอง + ข้าวกล้อง 1 ทัพพี", kcal: 155, portion: "เสริมโปรตีนคุณภาพดี", tags: ["egg"] },
-    { name: "เต้าหู้ขาวนึ่งซีอิ๊ว + ข้าวสวย 1 ทัพพี", kcal: 150, portion: "โปรตีนจากพืช ย่อยง่าย", tags: [] },
-    { name: "ขนมจีนเส้นสด 1 จับ + ไข่ต้ม 1 ฟอง", kcal: 165, portion: "เหมาะทานคู่แกงใต้หรือคั่วกลิ้ง", tags: ["egg"] }
+    { name: "ข้าวกล้องหอมมะลิ 1.5 ทัพพี", kcal: 120, tags: [] },
+    { name: "ข้าวไรซ์เบอร์รี่ 1.5 ทัพพี", kcal: 120, tags: [] },
+    { name: "ไข่ต้มยางมะตูม 1 ฟอง + ข้าวกล้อง 1 ทัพพี", kcal: 155, tags: ["egg"] },
+    { name: "เต้าหู้ขาวนึ่งซีอิ๊ว + ข้าวสวย 1 ทัพพี", kcal: 150, tags: [] },
+    { name: "ขนมจีนเส้นสด 1 จับ + ไข่ต้ม 1 ฟอง", kcal: 165, tags: ["egg"] }
   ],
   veg: [
-    { name: "ผักเหนาะปักษ์ใต้สด (แตงกวา ถั่วฝักยาว มะเขือ)", kcal: 40, portion: "1 จานเคียง เพิ่มกากใยอาหาร", tags: [] },
-    { name: "บล็อคโคลี่และแครอทลวก", kcal: 50, portion: "1 ถ้วยเล็ก วิตามินซีสูง", tags: [] },
-    { name: "กะหล่ำปลีและฟักทองนึ่ง", kcal: 65, portion: "1 ถ้วยเล็ก หวานธรรมชาติ", tags: [] },
-    { name: "แตงกวาญี่ปุ่นและผักกาดหอมสด", kcal: 30, portion: "1 จานเคียง ช่วยลดความเผ็ด", tags: [] }
+    { name: "ผักเหนาะปักษ์ใต้สด (แตงกวา ถั่วฝักยาว มะเขือ)", kcal: 40, tags: [] },
+    { name: "บล็อคโคลี่และแครอทลวก", kcal: 50, tags: [] },
+    { name: "กะหล่ำปลีและฟักทองนึ่ง", kcal: 65, tags: [] },
+    { name: "แตงกวาญี่ปุ่นและผักกาดหอมสด", kcal: 30, tags: [] }
   ],
   snack: [
-    { name: "ฝรั่งกิมจูสด 1/2 ลูก", kcal: 60, portion: "น้ำตาลต่ำ วิตามินซีสูง", tags: [] },
-    { name: "ชมพู่ทับทิมจันทร์ 2 ลูก", kcal: 55, portion: "สดชื่น ฉ่ำน้ำ แคลอรีต่ำ", tags: [] },
-    { name: "แก้วมังกรเนื้อขาว 1/2 ลูก", kcal: 70, portion: "ช่วยเรื่องระบบขับถ่าย", tags: [] },
-    { name: "แอปเปิ้ลเขียว 1 ลูกเล็ก", kcal: 75, portion: "กากใยสูง ช่วยคุมระดับน้ำตาล", tags: [] },
-    { name: "โยเกิร์ตรสธรรมชาติไขมัน 0%", kcal: 85, portion: "1 ถ้วย เสริมโพรไบโอติกส์", tags: ["milk"] }
+    { name: "ฝรั่งกิมจูสด 1/2 ลูก", kcal: 60, tags: [] },
+    { name: "ชมพู่ทับทิมจันทร์ 2 ลูก", kcal: 55, tags: [] },
+    { name: "แก้วมังกรเนื้อขาว 1/2 ลูก", kcal: 70, tags: [] },
+    { name: "แอปเปิ้ลเขียว 1 ลูกเล็ก", kcal: 75, tags: [] },
+    { name: "โยเกิร์ตรสธรรมชาติไขมัน 0%", kcal: 85, tags: ["milk"] }
   ]
 };
 
@@ -1119,27 +1114,23 @@ function updateBentoTotal() {
 
 function spinSlot(type) {
   const list = menuPool[type].filter(item => !item.tags.some(t => userAllergies.includes(t)));
-  const safeList = list.length ? list : [{ name: 'ไก่ต้มขมิ้น', kcal: 175, portion: '1 ถ้วย', tags: [] }];
+  const safeList = list.length ? list : [{ name: 'ไก่ต้มขมิ้น', kcal: 175, tags: [] }];
   const picked = safeList[Math.floor(Math.random() * safeList.length)];
 
-  selectedMenus[type] = { name: picked.name, kcal: picked.kcal, portion: picked.portion };
+  selectedMenus[type] = { name: picked.name, kcal: picked.kcal };
 
   if (type === 'main') {
     document.getElementById('fMain').innerText = picked.name;
     document.getElementById('kMain').innerText = `${picked.kcal} kcal`;
-    document.getElementById('wMain').innerText = picked.portion;
   } else if (type === 'side') {
     document.getElementById('fSide').innerText = picked.name;
     document.getElementById('kSide').innerText = `${picked.kcal} kcal`;
-    document.getElementById('wSide').innerText = picked.portion;
   } else if (type === 'veg') {
     document.getElementById('fVeg').innerText = picked.name;
     document.getElementById('kVeg').innerText = `${picked.kcal} kcal`;
-    document.getElementById('wVeg').innerText = picked.portion;
   } else if (type === 'snack') {
     document.getElementById('fSnack').innerText = picked.name;
     document.getElementById('kSnack').innerText = `${picked.kcal} kcal`;
-    document.getElementById('wSnack').innerText = picked.portion;
   }
 
   updateBentoTotal();
