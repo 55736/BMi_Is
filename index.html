@@ -398,7 +398,8 @@
   .p-green { background: var(--green); }
   .p-blue { background: var(--blue); }
 
-  .dish-name { font-size: 14px; font-weight: 600; margin: 0 0 10px 0; line-height: 1.4; }
+  .dish-name { font-size: 14px; font-weight: 600; margin: 0 0 4px 0; line-height: 1.4; }
+  .dish-portion { font-size: 12px; color: var(--subtext); margin: 0 0 10px 0; }
 
   .btn-reroll {
     position: absolute;
@@ -662,7 +663,7 @@
 
   <div id="vResult" class="page">
     <h2>ผลวิเคราะห์และจัดเซ็ตอาหาร</h2>
-    <p class="lead">ระบบบันทึกค่า BMI ล่าสุดลงในประวัติเรียบร้อยแล้ว</p>
+    <p class="lead">ระบบคำนวณพลังงานและปรับปริมาณเสิร์ฟให้เหมาะกับน้ำหนักและเกณฑ์ BMI ของคุณ</p>
 
     <div class="kpi-grid">
       <div class="kpi" id="boxBmi">
@@ -673,7 +674,7 @@
       <div class="kpi bg-blue">
         <small>พลังงานที่ควรได้รับต่อวัน</small>
         <strong id="valCal">0 kcal</strong>
-        <span>แบ่งสัดส่วน 3 มื้อหลัก</span>
+        <span id="txtPortionLevel">ปรับสัดส่วนตามน้ำหนักตัว</span>
       </div>
     </div>
 
@@ -693,7 +694,7 @@
     </div>
 
     <div class="bento-header-bar">
-      <label style="margin:0;">ตัวอย่างการจัดชุดอาหาร 1 มื้อ (ตามหลักโภชนาการจริง)</label>
+      <label style="margin:0;">ชุดอาหารคัดกรองตามน้ำหนักตัว (1 มื้อหลัก)</label>
       <span class="bento-total-badge" id="bentoTotalKcal">รวมทั้งชุด: 0 kcal</span>
     </div>
 
@@ -706,6 +707,7 @@
               <span class="kcal-tag" id="kMain">0 kcal</span>
             </div>
             <p class="dish-name" id="fMain"></p>
+            <p class="dish-portion" id="pMain"></p>
           </div>
           <button class="btn-reroll" onclick="spinSlot('main')" title="สุ่มจานหลักใหม่">↻</button>
           <div class="dish-actions">
@@ -718,12 +720,13 @@
           <div class="card-dish">
             <div>
               <div class="slot-top-row">
-                <span class="pill p-purple">ข้าว</span>
+                <span class="pill p-purple">ข้าว / ธัญพืช</span>
                 <span class="kcal-tag" id="kSide">0 kcal</span>
               </div>
               <p class="dish-name" id="fSide"></p>
+              <p class="dish-portion" id="pSide"></p>
             </div>
-            <button class="btn-reroll" onclick="spinSlot('side')" title="สุ่มเครื่องเคียงใหม่">↻</button>
+            <button class="btn-reroll" onclick="spinSlot('side')" title="สุ่มข้าว/ธัญพืชใหม่">↻</button>
             <div class="dish-actions">
               <button class="mini-link act-map" onclick="openDishMap('side')">📍 พิกัดเมนูนี้</button>
               <button class="mini-link act-lineman" onclick="orderDish('side', 'lineman')">LINE MAN</button>
@@ -737,6 +740,7 @@
                 <span class="kcal-tag" id="kVeg">0 kcal</span>
               </div>
               <p class="dish-name" id="fVeg"></p>
+              <p class="dish-portion" id="pVeg"></p>
             </div>
             <button class="btn-reroll" onclick="spinSlot('veg')" title="สุ่มเมนูผักใหม่">↻</button>
             <div class="dish-actions">
@@ -754,6 +758,7 @@
             <span class="kcal-tag" id="kSnack">0 kcal</span>
           </div>
           <p class="dish-name" id="fSnack"></p>
+          <p class="dish-portion" id="pSnack"></p>
         </div>
         <button class="btn-reroll" onclick="spinSlot('snack')" title="สุ่มของว่างใหม่">↻</button>
         <div class="dish-actions">
@@ -864,42 +869,44 @@ let selectedMenus = {
   snack: { name: '', kcal: 0 }
 };
 let userAllergies = [];
+let currentBmiCategory = 'normal';
+let portionFactor = 1.0;
 
 const menuPool = {
   main: [
-    { name: "ไก่ต้มขมิ้น", kcal: 175, tags: [] },
-    { name: "ไก่ต้มส้มแขก", kcal: 170, tags: [] },
-    { name: "แกงเลียงผักรวมไก่สับ/เห็ดรวม", kcal: 120, tags: ["seafood"] },
-    { name: "ต้มแซ่บกระดูกอ่อนหมู/อกไก่", kcal: 170, tags: [] },
-    { name: "คั่วกลิ้งอกไก่สับ/หมูสันใน", kcal: 205, tags: ["seafood"] },
-    { name: "ผัดสะตออกไก่", kcal: 215, tags: ["seafood"] },
-    { name: "ผักกูดผัดพริกกระเทียม", kcal: 110, tags: [] },
-    { name: "ผัดเผ็ดไก่บ้าน", kcal: 200, tags: ["seafood"] },
-    { name: "ยำมะม่วงเบาไก่ฉีก", kcal: 170, tags: ["nut"] },
-    { name: "ไก่ย่างขมิ้น (ลอกหนัง)", kcal: 190, tags: [] },
-    { name: "แกงจืดไข่น้ำ", kcal: 140, tags: ["egg"] }
+    { name: "ไก่ต้มขมิ้น", kcal: 175, tags: [], cat: ["under", "normal", "over", "obese"] },
+    { name: "ไก่ต้มส้มแขก", kcal: 170, tags: [], cat: ["under", "normal", "over", "obese"] },
+    { name: "แกงเลียงผักรวมไก่สับ/เห็ดรวม", kcal: 120, tags: ["seafood"], cat: ["normal", "over", "obese"] },
+    { name: "ต้มแซ่บกระดูกอ่อนหมู/อกไก่", kcal: 170, tags: [], cat: ["under", "normal", "over", "obese"] },
+    { name: "คั่วกลิ้งอกไก่สับ/หมูสันใน", kcal: 205, tags: ["seafood"], cat: ["under", "normal", "over"] },
+    { name: "ผัดสะตออกไก่", kcal: 215, tags: ["seafood"], cat: ["under", "normal"] },
+    { name: "ผักกูดผัดพริกกระเทียม", kcal: 110, tags: [], cat: ["normal", "over", "obese"] },
+    { name: "ผัดเผ็ดไก่บ้าน", kcal: 200, tags: ["seafood"], cat: ["under", "normal", "over"] },
+    { name: "ยำมะม่วงเบาไก่ฉีก", kcal: 170, tags: ["nut"], cat: ["under", "normal", "over", "obese"] },
+    { name: "ไก่ย่างขมิ้น (ลอกหนัง)", kcal: 190, tags: [], cat: ["under", "normal", "over", "obese"] },
+    { name: "แกงจืดไข่น้ำ", kcal: 140, tags: ["egg"], cat: ["normal", "over", "obese"] }
   ],
   side: [
-    { name: "ข้าวกล้องหอมมะลิ", kcal: 80, tags: [] },
-    { name: "ข้าวไรซ์เบอร์รี่", kcal: 80, tags: [] },
-    { name: "ข้าวสังข์หยด", kcal: 80, tags: [] },
-    { name: "ข้าวกข43", kcal: 80, tags: [] },
-    { name: "ข้าวโอ๊ตหุงสุก", kcal: 70, tags: [] }
-    { name: "ข้าวบาร์เลย์", kcal: 75, tags: ["wheat"] },
-    { name: "ข้าวหอมมะลิ", kcal: 80, tags: [] },
+    { name: "ข้าวกล้องหอมมะลิ", kcal: 80, tags: [], cat: ["under", "normal", "over", "obese"] },
+    { name: "ข้าวไรซ์เบอร์รี่", kcal: 80, tags: [], cat: ["under", "normal", "over", "obese"] },
+    { name: "ข้าวสังข์หยด", kcal: 80, tags: [], cat: ["under", "normal", "over", "obese"] },
+    { name: "ข้าวกข43", kcal: 80, tags: [], cat: ["normal", "over", "obese"] },
+    { name: "ข้าวโอ๊ตหุงสุก", kcal: 70, tags: [], cat: ["normal", "over", "obese"] },
+    { name: "ข้าวบาร์เลย์", kcal: 75, tags: ["wheat"], cat: ["normal", "over", "obese"] },
+    { name: "ข้าวหอมมะลิ", kcal: 80, tags: [], cat: ["under", "normal"] }
   ],
   veg: [
-    { name: "ผักเหนาะปักษ์ใต้สด (แตงกวา ถั่วฝักยาว มะเขือ)", kcal: 40, tags: [] },
-    { name: "บล็อคโคลี่และแครอทลวก", kcal: 50, tags: [] },
-    { name: "กะหล่ำปลีและฟักทองนึ่ง", kcal: 65, tags: [] },
-    { name: "แตงกวาญี่ปุ่นและผักกาดหอมสด", kcal: 30, tags: [] }
+    { name: "ผักเหนาะปักษ์ใต้สด (แตงกวา ถั่วฝักยาว มะเขือ)", kcal: 40, tags: [], cat: ["under", "normal", "over", "obese"] },
+    { name: "บล็อคโคลี่และแครอทลวก", kcal: 50, tags: [], cat: ["under", "normal", "over", "obese"] },
+    { name: "กะหล่ำปลีและฟักทองนึ่ง", kcal: 65, tags: [], cat: ["under", "normal", "over"] },
+    { name: "แตงกวาญี่ปุ่นและผักกาดหอมสด", kcal: 30, tags: [], cat: ["normal", "over", "obese"] }
   ],
   snack: [
-    { name: "ฝรั่งกิมจูสด 1/2 ลูก", kcal: 60, tags: [] },
-    { name: "ชมพู่ทับทิมจันทร์ 2 ลูก", kcal: 55, tags: [] },
-    { name: "แก้วมังกรเนื้อขาว 1/2 ลูก", kcal: 70, tags: [] },
-    { name: "แอปเปิ้ลเขียว 1 ลูกเล็ก", kcal: 75, tags: [] },
-    { name: "โยเกิร์ตรสธรรมชาติไขมัน 0%", kcal: 85, tags: ["milk"] }
+    { name: "ฝรั่งกิมจูสด", kcal: 60, tags: [], cat: ["under", "normal", "over", "obese"] },
+    { name: "ชมพู่ทับทิมจันทร์", kcal: 55, tags: [], cat: ["normal", "over", "obese"] },
+    { name: "แก้วมังกรเนื้อขาว", kcal: 70, tags: [], cat: ["under", "normal", "over", "obese"] },
+    { name: "แอปเปิ้ลเขียว", kcal: 75, tags: [], cat: ["under", "normal", "over", "obese"] },
+    { name: "โยเกิร์ตรสธรรมชาติไขมัน 0%", kcal: 85, tags: ["milk"], cat: ["under", "normal", "over"] }
   ]
 };
 
@@ -1047,33 +1054,56 @@ function runCalc() {
     tdee = w * 24 * 1.2;
     if (bmi < 20.0) {
       status = 'น้ำหนักน้อยกว่าเกณฑ์'; bg = 'var(--amber)';
+      currentBmiCategory = 'under';
       tips = ['เพิ่มปริมาณโปรตีนและข้าวในแต่ละมื้อ', 'ฝึกเวทเทรนนิ่งเพื่อเสริมสร้างมวลกล้ามเนื้อ'];
     } else if (bmi < 25.0) {
       status = 'สมส่วน สุขภาพดี'; bg = 'var(--green)';
+      currentBmiCategory = 'normal';
       tips = ['รักษาสัดส่วนสารอาหารให้สมดุลต่อเนื่อง', 'ออกกำลังกายแบบคาร์ดิโอ 150 นาทีต่อสัปดาห์'];
     } else if (bmi < 30.0) {
       status = 'น้ำหนักเกินเกณฑ์'; bg = 'var(--purple)';
+      currentBmiCategory = 'over';
       tips = ['ลดอาหารทอดและเครื่องดื่มที่มีน้ำตาล', 'เน้นกับข้าวประเภทต้ม ย่าง ยำ และเพิ่มผักสด'];
     } else {
       status = 'ภาวะโรคอ้วน'; bg = 'var(--pink)';
+      currentBmiCategory = 'obese';
       tips = ['หลีกเลี่ยงแป้งขัดขาวและน้ำหวานเด็ดขาด', 'เริ่มออกกำลังกายด้วยการเดินเร็วหรือว่ายน้ำ'];
     }
   } else {
     tdee = w * 22 * 1.2;
     if (bmi < 18.5) {
       status = 'น้ำหนักน้อยกว่าเกณฑ์'; bg = 'var(--amber)';
+      currentBmiCategory = 'under';
       tips = ['เน้นอาหารที่ให้พลังงานและโปรตีนสูง', 'เสริมไขมันดีจากถั่วและอะโวคาโด'];
     } else if (bmi < 24.0) {
       status = 'สมส่วน สุขภาพดี'; bg = 'var(--green)';
+      currentBmiCategory = 'normal';
       tips = ['ควบคุมปริมาณน้ำตาลและโซเดียม', 'ออกกำลังกายแบบเวทบอดี้เวทเพื่อความกระชับ'];
     } else if (bmi < 29.0) {
       status = 'น้ำหนักเกินเกณฑ์'; bg = 'var(--purple)';
+      currentBmiCategory = 'over';
       tips = ['งดเครื่องดื่มชานมและเบเกอรี่', 'เลือกทานเมนูต้ม นึ่ง ยำ และเพิ่มผักเคียงในมื้อเย็น'];
     } else {
       status = 'ภาวะโรคอ้วน'; bg = 'var(--pink)';
-      tips = ['ปรับลดปริมาณข้าวลงครึ่งหนึ่งและเน้นผักใบเขียว', 'เดินออกกำลังกายสม่ำเสมอทุกวัน'];
+      currentBmiCategory = 'obese';
+      tips = ['ปรับลดปริมาณข้าวลงและเน้นผักใบเขียว', 'เดินออกกำลังกายสม่ำเสมอทุกวัน'];
     }
   }
+
+  // คำนวณตัวคูณปริมาณเสิร์ฟ (Portion Factor) ตามน้ำหนักและพลังงานเป้าหมายจริง
+  const baseReferenceKcal = gender === 'ชาย' ? 1850 : 1500;
+  let rawScale = tdee / baseReferenceKcal;
+  if (currentBmiCategory === 'under') rawScale = Math.max(1.2, rawScale * 1.15);
+  if (currentBmiCategory === 'over') rawScale = Math.min(0.95, rawScale * 0.85);
+  if (currentBmiCategory === 'obese') rawScale = Math.min(0.8, rawScale * 0.75);
+  portionFactor = Math.min(1.6, Math.max(0.65, rawScale));
+
+  const scaleLabelMap = {
+    under: 'เพิ่มสัดส่วนเสิร์ฟ (+20% ถึง +50%)',
+    normal: `ปรับขนาดเสิร์ฟตามน้ำหนัก (${w} กก.)`,
+    over: 'ลดขนาดเสิร์ฟคุมแคลอรี',
+    obese: 'จำกัดขนาดเสิร์ฟแบบเข้มงวด'
+  };
 
   document.getElementById('boxBmi').style.backgroundColor = bg;
   document.getElementById('valBmi').innerText = bmi.toFixed(2);
@@ -1081,6 +1111,7 @@ function runCalc() {
 
   const totalKcal = Math.round(tdee);
   document.getElementById('valCal').innerText = `${totalKcal} kcal`;
+  document.getElementById('txtPortionLevel').innerText = scaleLabelMap[currentBmiCategory];
 
   const splits = [
     { label: 'มื้อเช้า', pct: '30%', r: 0.30, guide: 'เน้นโปรตีน + คาร์บเชิงซ้อน' },
@@ -1105,6 +1136,28 @@ function runCalc() {
   go('vResult');
 }
 
+function getPortionDescription(type, factor) {
+  if (type === 'main') {
+    if (factor >= 1.25) return 'ปริมาณเสิร์ฟ: 1.3 ถ้วย/จาน (เพิ่มเนื้อสัตว์)';
+    if (factor <= 0.8) return 'ปริมาณเสิร์ฟ: 0.75 ถ้วย/จาน (ลดน้ำมันและซอส)';
+    return 'ปริมาณเสิร์ฟ: 1 ถ้วย/จานมาตรฐาน';
+  }
+  if (type === 'side') {
+    const ladles = Math.max(0.5, Math.round(factor * 2) / 2);
+    return `ปริมาณเสิร์ฟ: ${ladles} ทัพพี (ปรับตามน้ำหนักตัว)`;
+  }
+  if (type === 'veg') {
+    if (factor <= 0.85) return 'ปริมาณเสิร์ฟ: 1.5 ถ้วยเล็ก (เน้นเพิ่มไฟเบอร์ให้อิ่มนาน)';
+    return 'ปริมาณเสิร์ฟ: 1 ถ้วยเล็ก';
+  }
+  if (type === 'snack') {
+    if (factor >= 1.25) return 'ปริมาณเสิร์ฟ: 1.5 ส่วน';
+    if (factor <= 0.8) return 'ปริมาณเสิร์ฟ: 0.5 ส่วน';
+    return 'ปริมาณเสิร์ฟ: 1 ส่วนพอดีคำ';
+  }
+  return '';
+}
+
 function updateBentoTotal() {
   const sum =
     (selectedMenus.main.kcal || 0) +
@@ -1115,24 +1168,44 @@ function updateBentoTotal() {
 }
 
 function spinSlot(type) {
-  const list = menuPool[type].filter(item => !item.tags.some(t => userAllergies.includes(t)));
+  // คัดกรองทั้งการแพ้อาหาร และความเหมาะสมกับเกณฑ์ BMI/น้ำหนัก
+  let list = menuPool[type].filter(item =>
+    !item.tags.some(t => userAllergies.includes(t)) &&
+    item.cat.includes(currentBmiCategory)
+  );
+
+  // กรณีติ๊กแพ้อาหารหลายอย่างจนรายการในหมวดนั้นเหลือน้อย ให้ fallback เฉพาะเงื่อนไขการแพ้อาหาร
+  if (!list.length) {
+    list = menuPool[type].filter(item => !item.tags.some(t => userAllergies.includes(t)));
+  }
+
   const safeList = list.length ? list : [{ name: 'ไก่ต้มขมิ้น', kcal: 175, tags: [] }];
   const picked = safeList[Math.floor(Math.random() * safeList.length)];
 
-  selectedMenus[type] = { name: picked.name, kcal: picked.kcal };
+  // คำนวณแคลอรีตามสัดส่วนเสิร์ฟจริงของน้ำหนักตัว
+  let slotMultiplier = portionFactor;
+  if (type === 'veg' && portionFactor < 1) slotMultiplier = 1.0; // ผักไม่ต้องลดปริมาณเพื่อให้อิ่มท้อง
+  const adjustedKcal = Math.round(picked.kcal * slotMultiplier);
+  const portionDesc = getPortionDescription(type, portionFactor);
+
+  selectedMenus[type] = { name: picked.name, kcal: adjustedKcal };
 
   if (type === 'main') {
     document.getElementById('fMain').innerText = picked.name;
-    document.getElementById('kMain').innerText = `${picked.kcal} kcal`;
+    document.getElementById('kMain').innerText = `${adjustedKcal} kcal`;
+    document.getElementById('pMain').innerText = portionDesc;
   } else if (type === 'side') {
     document.getElementById('fSide').innerText = picked.name;
-    document.getElementById('kSide').innerText = `${picked.kcal} kcal`;
+    document.getElementById('kSide').innerText = `${adjustedKcal} kcal`;
+    document.getElementById('pSide').innerText = portionDesc;
   } else if (type === 'veg') {
     document.getElementById('fVeg').innerText = picked.name;
-    document.getElementById('kVeg').innerText = `${picked.kcal} kcal`;
+    document.getElementById('kVeg').innerText = `${adjustedKcal} kcal`;
+    document.getElementById('pVeg').innerText = portionDesc;
   } else if (type === 'snack') {
     document.getElementById('fSnack').innerText = picked.name;
-    document.getElementById('kSnack').innerText = `${picked.kcal} kcal`;
+    document.getElementById('kSnack').innerText = `${adjustedKcal} kcal`;
+    document.getElementById('pSnack').innerText = portionDesc;
   }
 
   updateBentoTotal();
