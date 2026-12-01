@@ -312,12 +312,32 @@
   .kpi strong { font-size: 24px; font-weight: 700; display: block; line-height: 1.2; }
   .kpi span { font-size: 12px; font-weight: 500; }
 
+  .bento-header-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 18px;
+    margin-bottom: 8px;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .bento-total-badge {
+    background: var(--green);
+    border: 1px solid rgba(30, 41, 59, 0.15);
+    padding: 4px 12px;
+    border-radius: 99px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text);
+  }
+
   .bento-board {
     background: var(--pink);
     border: 1.5px solid rgba(30, 41, 59, 0.12);
     padding: 16px;
     border-radius: 16px;
-    margin: 14px 0 20px 0;
+    margin: 0 0 20px 0;
   }
 
   .bento-upper {
@@ -343,15 +363,34 @@
     justify-content: space-between;
   }
 
+  .slot-top-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 8px;
+    padding-right: 32px;
+  }
+
   .pill {
     display: inline-block;
     font-size: 11px;
     font-weight: 600;
     padding: 3px 8px;
     border-radius: 6px;
-    margin-bottom: 8px;
     color: var(--text);
     width: fit-content;
+  }
+
+  .kcal-tag {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 6px;
+    background: #f1f5f9;
+    border: 1px solid var(--border);
+    color: var(--text);
   }
 
   .p-pink { background: var(--pink); }
@@ -359,7 +398,7 @@
   .p-green { background: var(--green); }
   .p-blue { background: var(--blue); }
 
-  .dish-name { font-size: 14px; font-weight: 600; margin: 0 0 4px 0; padding-right: 30px; line-height: 1.4; }
+  .dish-name { font-size: 14px; font-weight: 600; margin: 0 0 4px 0; line-height: 1.4; }
   .dish-gram { font-size: 12px; color: var(--subtext); margin: 0 0 10px 0; }
 
   .btn-reroll {
@@ -655,12 +694,19 @@
       </table>
     </div>
 
-    <label>ตัวอย่างการจัดกล่องข้าว (กดค้นหาโลเคชั่นหรือสั่งอาหารแยกตามเมนูได้)</label>
-    <div class="Fit-board">
-      <div class="Fit-upper">
+    <div class="bento-header-bar">
+      <label style="margin:0;">ตัวอย่างการจัดกล่องข้าว Bento (แคลอรีตรงตามเมนูที่สุ่มได้)</label>
+      <span class="bento-total-badge" id="bentoTotalKcal">รวมทั้งกล่อง: 0 kcal</span>
+    </div>
+
+    <div class="bento-board">
+      <div class="bento-upper">
         <div class="card-dish">
           <div>
-            <span class="pill p-pink">จานหลัก</span>
+            <div class="slot-top-row">
+              <span class="pill p-pink">จานหลัก</span>
+              <span class="kcal-tag" id="kMain">0 kcal</span>
+            </div>
             <p class="dish-name" id="fMain"></p>
             <p class="dish-gram" id="wMain"></p>
           </div>
@@ -671,10 +717,13 @@
             <button class="mini-link act-grab" onclick="orderDish('main', 'grab')">GrabFood</button>
           </div>
         </div>
-        <div class="Fit-stack">
+        <div class="bento-stack">
           <div class="card-dish">
             <div>
-              <span class="pill p-purple">เครื่องเคียง</span>
+              <div class="slot-top-row">
+                <span class="pill p-purple">เครื่องเคียง</span>
+                <span class="kcal-tag" id="kSide">0 kcal</span>
+              </div>
               <p class="dish-name" id="fSide"></p>
               <p class="dish-gram" id="wSide"></p>
             </div>
@@ -687,7 +736,10 @@
           </div>
           <div class="card-dish">
             <div>
-              <span class="pill p-green">ผักและไฟเบอร์</span>
+              <div class="slot-top-row">
+                <span class="pill p-green">ผักและไฟเบอร์</span>
+                <span class="kcal-tag" id="kVeg">0 kcal</span>
+              </div>
               <p class="dish-name" id="fVeg"></p>
               <p class="dish-gram" id="wVeg"></p>
             </div>
@@ -702,7 +754,10 @@
       </div>
       <div class="card-dish" style="margin-top:12px;">
         <div>
-          <span class="pill p-blue">ผลไม้ / ของว่าง</span>
+          <div class="slot-top-row">
+            <span class="pill p-blue">ผลไม้ / ของว่าง</span>
+            <span class="kcal-tag" id="kSnack">0 kcal</span>
+          </div>
           <p class="dish-name" id="fSnack"></p>
           <p class="dish-gram" id="wSnack"></p>
         </div>
@@ -808,49 +863,54 @@
 let authMode = 'login';
 let activeUser = null;
 let chartObj = null;
-let selectedMenus = { main: '', side: '', veg: '', snack: '' };
+let selectedMenus = {
+  main: { name: '', kcal: 0 },
+  side: { name: '', kcal: 0 },
+  veg: { name: '', kcal: 0 },
+  snack: { name: '', kcal: 0 }
+};
 let weightRules = {};
 let userAllergies = [];
 
 const menuPool = {
   main: [
-    { name: "แกงเหลือง (แกงส้มใต้)", tags: ["seafood"], calories: 150 },
-    { name: "แกงไตปลา", tags: ["seafood", "nut"], calories: 180 },
-    { name: "ไก่ต้มขมิ้น", tags: ["seafood"], calories: 220 },
-    { name: "ปลาทูต้มส้ม/ต้มยำปลาทู", tags: ["seafood"], calories: 200 },
-    { name: "แกงเลียงผักรวมกุ้งสด", tags: ["seafood"], calories: 130 },
-    { name: "แกงจืดไข่น้ำ", tags: ["egg", "seafood", "nut", "wheat"], calories: 160 },
-    { name: "ข้าวไรซ์เบอร์รี่ + สันในหมูอบน้ำผึ้ง", tags: [], calories: 420 },
-    { name: "ข้าวกล้อง + กุ้งผัดพริกสดสมุนไพร", tags: ["seafood"], calories: 380 },
-    { name: "เส้นบุกผัดซีอิ๊วอกไก่", tags: ["wheat"], calories: 280 },
-    { name: "ข้าวกล้อง + ปลาทูต้มยำแห้ง", tags: ["seafood"], calories: 390 },
-    { name: "สเต็กเนื้อซูวี + มันฝรั่งบดลีน", tags: [], calories: 450 }
+    { name: "ไก่ต้มขมิ้น", kcal: 175, tags: [] },
+    { name: "ไก่ต้มส้มแขก", kcal: 170, tags: ["seafood"] },
+    { name: "แกงเลียงผักรวมไก่สับ/เห็ดรวม", kcal: 120, tags: ["seafood", "wheat"] },
+    { name: "ต้มแซ่บกระดูกอ่อนหมู/อกไก่", kcal: 170, tags: [] },
+    { name: "คั่วกลิ้งอกไก่สับ/หมูสันใน", kcal: 205, tags: ["nut"] },
+    { name: "ผัดสะตออกไก่", kcal: 215, tags: ["seafood"] },
+    { name: "ผักกูดผัดพริกกระเทียม", kcal: 110, tags: [] },
+    { name: "ผัดเผ็ดไก่บ้าน", kcal: 200, tags: ["seafood"] },
+    { name: "ยำมะม่วงเบาไก่ฉีก", kcal: 170, tags: ["wheat"] },
+    { name: "ไก่ย่างขมิ้น (ลอกหนัง)", kcal: 190, tags: ["seafood"] },
+    { name: "แกงจืดไข่น้ำ", kcal: 140, tags: ["egg", "nut", "wheat"] }
   ],
   side: [
-    { name: "ไข่ต้มยางมะตูม 1 ฟอง", tags: ["egg"] },
-    { name: "เต้าหู้ขาวนึ่งซีอิ๊วญี่ปุ่น", tags: [] },
-    { name: "ไข่ตุ๋นทรงเครื่องอกไก่สับ", tags: ["egg"] },
-    { name: "เต้าหู้เหลืองผัดถั่วงอก", tags: [] },
-    { name: "ไข่ดาวน้ำ", tags: ["egg"] },
-    { name: "ถั่วแระญี่ปุ่นต้มเกลือ", tags: ["nut"] },
-    { name: "ลูกชิ้นอกไก่ลวกจิ้ม", tags: [] }
+    { name: "ไข่ต้มยางมะตูม 1 ฟอง", kcal: 75, tags: ["egg"] },
+    { name: "เต้าหู้ขาวนึ่งซีอิ๊วญี่ปุ่น", kcal: 85, tags: [] },
+    { name: "ไข่ตุ๋นทรงเครื่องอกไก่สับ", kcal: 110, tags: ["egg"] },
+    { name: "เต้าหู้เหลืองผัดถั่วงอก", kcal: 120, tags: [] },
+    { name: "ไข่ดาวน้ำ", kcal: 70, tags: ["egg"] },
+    { name: "ถั่วแระญี่ปุ่นต้มเกลือ", kcal: 95, tags: ["nut"] },
+    { name: "ลูกชิ้นอกไก่ลวกจิ้ม", kcal: 105, tags: [] }
   ],
   veg: [
-    { name: "บล็อคโคลี่และแครอทลวก", tags: [] },
-    { name: "หน่อไม้ฝรั่งผัดเห็ดออรินจิ", tags: [] },
-    { name: "กะหล่ำปลีตุ๋นเห็ดหอม", tags: [] },
-    { name: "ผักกวางตุ้งฮ่องเต้นึ่งกระเทียม", tags: [] },
-    { name: "ฟักทองญี่ปุ่นนึ่ง", tags: [] },
-    { name: "สลัดผักรวมน้ำใส", tags: [] }
+    { name: "บล็อคโคลี่และแครอทลวก", kcal: 55, tags: [] },
+    { name: "หน่อไม้ฝรั่งผัดเห็ดออรินจิ", kcal: 70, tags: [] },
+    { name: "กะหล่ำปลีตุ๋นเห็ดหอม", kcal: 65, tags: [] },
+    { name: "ผักกวางตุ้งฮ่องเต้นึ่งกระเทียม", kcal: 60, tags: [] },
+    { name: "ฟักทองญี่ปุ่นนึ่ง", kcal: 80, tags: [] },
+    { name: "สลัดผักรวมน้ำใส", kcal: 50, tags: [] }
   ],
   snack: [
-    { name: "แอปเปิ้ลเขียว 1 ลูก", tags: [] },
-    { name: "ฝรั่งกิมจูหั่นชิ้น", tags: [] },
-    { name: "แก้วมังกรเนื้อขาว", tags: [] },
-    { name: "โยเกิร์ตธรรมชาติ 0%", tags: ["milk"] },
-    { name: "กล้วยหอมทอง 1 ลูก", tags: [] },
-    { name: "ส้มสายน้ำผึ้ง 2 ลูก", tags: [] },
-    { name: "เมล็ดอัลมอนด์อบ 1 กำมือ", tags: ["nut"] }
+    { name: "แอปเปิ้ลเขียว 1 ลูก", kcal: 80, tags: [] },
+    { name: "ฝรั่งกิมจูหั่นชิ้น", kcal: 65, tags: [] },
+    { name: "แก้วมังกรเนื้อขาว", kcal: 75, tags: [] },
+    { name: "โยเกิร์ตธรรมชาติ 0%", kcal: 90, tags: ["milk"] },
+    { name: "กล้วยหอมทอง 1 ลูก", kcal: 105, tags: [] },
+    { name: "ส้มสายน้ำผึ้ง 2 ลูก", kcal: 85, tags: [] },
+    { name: "เมล็ดอัลมอนด์อบ 1 กำมือ", kcal: 140, tags: ["nut"] }
   ]
 };
 
@@ -1068,26 +1128,41 @@ function runCalc() {
   go('vResult');
 }
 
+function updateBentoTotal() {
+  const sum =
+    (selectedMenus.main.kcal || 0) +
+    (selectedMenus.side.kcal || 0) +
+    (selectedMenus.veg.kcal || 0) +
+    (selectedMenus.snack.kcal || 0);
+  document.getElementById('bentoTotalKcal').innerText = `รวมทั้งกล่อง: ${sum} kcal`;
+}
+
 function spinSlot(type) {
   const list = menuPool[type].filter(item => !item.tags.some(t => userAllergies.includes(t)));
-  const safeList = list.length ? list : [{ name: 'ข้าวกล้อง + ผักนึ่งรวมมิตร', tags: [] }];
-  const picked = safeList[Math.floor(Math.random() * safeList.length)].name;
+  const safeList = list.length ? list : [{ name: 'ข้าวกล้อง + ผักนึ่งรวมมิตร', kcal: 240, tags: [] }];
+  const picked = safeList[Math.floor(Math.random() * safeList.length)];
 
-  selectedMenus[type] = picked;
+  selectedMenus[type] = { name: picked.name, kcal: picked.kcal };
 
   if (type === 'main') {
-    document.getElementById('fMain').innerText = picked;
+    document.getElementById('fMain').innerText = picked.name;
+    document.getElementById('kMain').innerText = `${picked.kcal} kcal`;
     document.getElementById('wMain').innerText = weightRules.main;
   } else if (type === 'side') {
-    document.getElementById('fSide').innerText = picked;
+    document.getElementById('fSide').innerText = picked.name;
+    document.getElementById('kSide').innerText = `${picked.kcal} kcal`;
     document.getElementById('wSide').innerText = weightRules.side;
   } else if (type === 'veg') {
-    document.getElementById('fVeg').innerText = picked;
+    document.getElementById('fVeg').innerText = picked.name;
+    document.getElementById('kVeg').innerText = `${picked.kcal} kcal`;
     document.getElementById('wVeg').innerText = weightRules.veg;
   } else if (type === 'snack') {
-    document.getElementById('fSnack').innerText = picked;
+    document.getElementById('fSnack').innerText = picked.name;
+    document.getElementById('kSnack').innerText = `${picked.kcal} kcal`;
     document.getElementById('wSnack').innerText = weightRules.snack;
   }
+
+  updateBentoTotal();
 }
 
 function spinAll() {
@@ -1095,7 +1170,7 @@ function spinAll() {
 }
 
 function getCleanKeyword(type) {
-  const raw = selectedMenus[type] || '';
+  const raw = (selectedMenus[type] && selectedMenus[type].name) ? selectedMenus[type].name : '';
   if (!raw) return 'อาหารคลีน';
   const parts = raw.split('+');
   const keyword = parts.length > 1 ? parts[1].trim() : parts[0].trim();
