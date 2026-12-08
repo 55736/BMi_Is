@@ -356,20 +356,30 @@
     color: var(--text);
   }
 
-  .macro-summary-strip {
-    display: flex;
+  .macro-summary-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
     gap: 8px;
-    flex-wrap: wrap;
     margin-bottom: 10px;
   }
 
-  .macro-chip {
-    font-size: 11.5px;
-    font-weight: 600;
-    padding: 4px 10px;
-    border-radius: 8px;
+  .macro-box {
     background: #f8fafc;
-    border: 1px solid var(--border);
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 8px 10px;
+    text-align: center;
+  }
+
+  .macro-box small {
+    display: block;
+    font-size: 11px;
+    color: var(--subtext);
+    font-weight: 600;
+  }
+
+  .macro-box strong {
+    font-size: 14px;
     color: var(--text);
   }
 
@@ -440,8 +450,24 @@
   .p-blue { background: var(--blue); }
 
   .dish-name { font-size: 14px; font-weight: 600; margin: 0 0 4px 0; line-height: 1.4; }
-  .dish-portion { font-size: 12px; color: var(--subtext); margin: 0 0 4px 0; }
-  .dish-macro { font-size: 11px; color: #64748b; margin: 0 0 10px 0; font-weight: 500; }
+  .dish-portion { font-size: 12px; color: var(--subtext); margin: 0 0 6px 0; font-weight: 500; }
+
+  .dish-macro-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin: 0 0 10px 0;
+  }
+
+  .m-tag {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 7px;
+    border-radius: 6px;
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    color: var(--text);
+  }
 
   .btn-reroll {
     position: absolute;
@@ -705,7 +731,7 @@
 
   <div id="vResult" class="page">
     <h2>ผลวิเคราะห์และจัดเซ็ตอาหาร</h2>
-    <p class="lead">ระบบคัดกรองเมนูจากค่าสารอาหารจริง (โปรตีน คาร์บ ไขมัน) ให้ตรงกับเป้าหมายสุขภาพของคุณ</p>
+    <p class="lead">ระบบคัดกรองเมนูจากสารอาหารจริง พร้อมแสดงน้ำหนักกรัมและสัดส่วนโปรตีน ไขมัน คาร์บ</p>
 
     <div class="kpi-grid">
       <div class="kpi" id="boxBmi">
@@ -745,10 +771,19 @@
       <span class="bento-total-badge" id="bentoTotalKcal">รวมทั้งชุด: 0 kcal</span>
     </div>
 
-    <div class="macro-summary-strip" id="macroSummaryStrip">
-      <span class="macro-chip" id="sumProtein">โปรตีนรวม: 0g</span>
-      <span class="macro-chip" id="sumCarbs">คาร์บรวม: 0g</span>
-      <span class="macro-chip" id="sumFat">ไขมันรวม: 0g</span>
+    <div class="macro-summary-grid">
+      <div class="macro-box">
+        <small>โปรตีนรวมทั้งชุด</small>
+        <strong id="sumProtein">0g</strong>
+      </div>
+      <div class="macro-box">
+        <small>ไขมันรวมทั้งชุด</small>
+        <strong id="sumFat">0g</strong>
+      </div>
+      <div class="macro-box">
+        <small>คาร์บรวมทั้งชุด</small>
+        <strong id="sumCarbs">0g</strong>
+      </div>
     </div>
 
     <div class="bento-board">
@@ -761,7 +796,7 @@
             </div>
             <p class="dish-name" id="fMain"></p>
             <p class="dish-portion" id="pMain"></p>
-            <p class="dish-macro" id="mMain"></p>
+            <div class="dish-macro-pills" id="mMain"></div>
           </div>
           <button class="btn-reroll" onclick="spinSlot('main')" title="สุ่มจานหลักใหม่">↻</button>
           <div class="dish-actions">
@@ -779,7 +814,7 @@
               </div>
               <p class="dish-name" id="fSide"></p>
               <p class="dish-portion" id="pSide"></p>
-              <p class="dish-macro" id="mSide"></p>
+              <div class="dish-macro-pills" id="mSide"></div>
             </div>
             <button class="btn-reroll" onclick="spinSlot('side')" title="สุ่มข้าว/ธัญพืชใหม่">↻</button>
             <div class="dish-actions">
@@ -796,7 +831,7 @@
               </div>
               <p class="dish-name" id="fVeg"></p>
               <p class="dish-portion" id="pVeg"></p>
-              <p class="dish-macro" id="mVeg"></p>
+              <div class="dish-macro-pills" id="mVeg"></div>
             </div>
             <button class="btn-reroll" onclick="spinSlot('veg')" title="สุ่มเมนูผักใหม่">↻</button>
             <div class="dish-actions">
@@ -815,7 +850,7 @@
           </div>
           <p class="dish-name" id="fSnack"></p>
           <p class="dish-portion" id="pSnack"></p>
-          <p class="dish-macro" id="mSnack"></p>
+          <div class="dish-macro-pills" id="mSnack"></div>
         </div>
         <button class="btn-reroll" onclick="spinSlot('snack')" title="สุ่มของว่างใหม่">↻</button>
         <div class="dish-actions">
@@ -920,10 +955,10 @@ let authMode = 'login';
 let activeUser = null;
 let chartObj = null;
 let selectedMenus = {
-  main: { name: '', kcal: 0, p: 0, c: 0, f: 0 },
-  side: { name: '', kcal: 0, p: 0, c: 0, f: 0 },
-  veg: { name: '', kcal: 0, p: 0, c: 0, f: 0 },
-  snack: { name: '', kcal: 0, p: 0, c: 0, f: 0 }
+  main: { name: '', kcal: 0, p: 0, f: 0, c: 0 },
+  side: { name: '', kcal: 0, p: 0, f: 0, c: 0 },
+  veg: { name: '', kcal: 0, p: 0, f: 0, c: 0 },
+  snack: { name: '', kcal: 0, p: 0, f: 0, c: 0 }
 };
 let userAllergies = [];
 let currentBmiCategory = 'normal';
@@ -931,122 +966,119 @@ let portionFactor = 1.0;
 
 const GRAMS_PER_LADLE = 60; // 1 ทัพพีข้าว/ธัญพืชหุงสุก ≈ 60 กรัม
 
-// ฐานข้อมูลอาหารพร้อมค่าสารอาหารจริง (p = โปรตีน g, c = คาร์บ g, f = ไขมัน g)
+// ฐานข้อมูลอาหารล่าสุดพร้อมน้ำหนักเป็นกรัม (grams) และสารอาหารจริง (p = โปรตีน g, f = ไขมัน g, c = คาร์บ g)
 const menuPool = {
   main: [
-    { name: "ไก่ต้มขมิ้น", kcal: 175, p: 24, c: 3, f: 7, baseQty: 1, unit: "ถ้วย", tags: [], gi: "low" },
-    { name: "ไก่ต้มส้มแขก", kcal: 170, p: 24, c: 4, f: 6, baseQty: 1, unit: "ถ้วย", tags: [], gi: "low" },
-    { name: "แกงเลียงผักรวมไก่สับ/เห็ดรวม", kcal: 120, p: 14, c: 11, f: 2, baseQty: 1, unit: "ถ้วย", tags: ["seafood"], gi: "low" },
-    { name: "ต้มแซ่บกระดูกอ่อนหมู/อกไก่", kcal: 170, p: 21, c: 5, f: 7, baseQty: 1, unit: "ถ้วย", tags: [], gi: "low" },
-    { name: "คั่วกลิ้งอกไก่สับ/หมูสันใน", kcal: 205, p: 25, c: 6, f: 9, baseQty: 1, unit: "จานเล็ก", tags: ["seafood"], gi: "low" },
-    { name: "ผัดสะตออกไก่", kcal: 215, p: 22, c: 12, f: 9, baseQty: 1, unit: "จานเล็ก", tags: ["seafood"], gi: "med" },
-    { name: "ผักกูดผัดพริกกระเทียม", kcal: 110, p: 4, c: 8, f: 7, baseQty: 1, unit: "จานเล็ก", tags: [], gi: "low" },
-    { name: "ผัดเผ็ดไก่บ้าน", kcal: 200, p: 23, c: 7, f: 9, baseQty: 1, unit: "จานเล็ก", tags: ["seafood"], gi: "low" },
-    { name: "ยำมะม่วงเบาไก่ฉีก", kcal: 170, p: 20, c: 14, f: 4, baseQty: 1, unit: "จาน", tags: ["nut"], gi: "low" },
-    { name: "ไก่ย่างขมิ้น (ลอกหนัง)", kcal: 190, p: 28, c: 3, f: 7, baseQty: 1, unit: "ชิ้นกลาง", tags: [], gi: "low" },
-    { name: "แกงจืดไข่น้ำ", kcal: 140, p: 11, c: 4, f: 9, baseQty: 1, unit: "ถ้วย", tags: ["egg"], gi: "low" },
-    { name: "ใบเหลียงผัดไข่", kcal: 200, p: 11, c: 8, f: 14, baseQty: 1, unit: "จานเล็ก", tags: ["nut", "wheat"], gi: "low" },
-    { name: "แกงจืดเต้าหู้หมูสับ/อกไก่สับ", kcal: 140, p: 16, c: 5, f: 6, baseQty: 1, unit: "ถ้วย", tags: ["nut", "wheat"], gi: "low" },
-    { name: "แกงป่าไก่/หมูสันใน", kcal: 150, p: 21, c: 7, f: 4, baseQty: 1, unit: "ถ้วย", tags: ["nut"], gi: "low" },
-    { name: "หมูย่างตรัง (ส่วนเนื้อแดง)", kcal: 225, p: 24, c: 9, f: 10, baseQty: 6, unit: "ชิ้นพอดีคำ", tags: ["nut", "wheat"], gi: "med" },
-    { name: "ต้มจืดตำลึงหมูสับ/อกไก่สับ", kcal: 120, p: 15, c: 4, f: 5, baseQty: 1, unit: "ถ้วย", tags: [], gi: "low" },
-    { name: "ต้มยำไก่บ้านน้ำใส/ต้มยำอกไก่", kcal: 145, p: 22, c: 5, f: 4, baseQty: 1, unit: "ถ้วย", tags: [], gi: "low" },
-    { name: "ไก่รวนเค็ม/ไก่รวนตะไคร้", kcal: 185, p: 25, c: 3, f: 8, baseQty: 1, unit: "จานเล็ก", tags: [], gi: "low" },
-    { name: "ลาบไก่/ลาบหมูสับ", kcal: 165, p: 22, c: 6, f: 6, baseQty: 1, unit: "จาน", tags: [], gi: "low" },
-    { name: "ผักบวบใส่ไก่", kcal: 115, p: 13, c: 7, f: 4, baseQty: 1, unit: "จานเล็ก", tags: [], gi: "low" },
-    { name: "ผัดผักบุ้งไฟแดง", kcal: 95, p: 3, c: 7, f: 6, baseQty: 1, unit: "จานเล็ก", tags: [], gi: "low" },
-    { name: "ต้มมะระยัดไส้อกไก่สับ", kcal: 155, p: 19, c: 6, f: 6, baseQty: 2, unit: "ท่อน", tags: [], gi: "low" },
-    { name: "ไข่ตุ๋นทรงเครื่องอกไก่สับ", kcal: 140, p: 16, c: 3, f: 7, baseQty: 1, unit: "ถ้วย", tags: ["egg"], gi: "low" },
-    { name: "ชะอมชุบไข่ทอดไร้น้ำมัน", kcal: 130, p: 10, c: 5, f: 8, baseQty: 3, unit: "ชิ้นสี่เหลี่ยม", tags: ["egg"], gi: "low" },
-    { name: "ผัดพริกแกงอกไก่ใส่ถั่วฝักยาว", kcal: 195, p: 22, c: 9, f: 8, baseQty: 1, unit: "จานเล็ก", tags: ["nut"], gi: "low" },
-    { name: "ผัดถั่วงอกเต้าหู้ขาวอกไก่สับ", kcal: 150, p: 17, c: 7, f: 6, baseQty: 1, unit: "จานเล็ก", tags: ["nut", "wheat"], gi: "low" },
-    { name: "ไก่ผัดขิง", kcal: 165, p: 22, c: 6, f: 6, baseQty: 1, unit: "จานเล็ก", tags: ["nut", "wheat"], gi: "low" },
-    { name: "ต้มส้มหมูสันในใส่ขมิ้นและมะกรูด", kcal: 165, p: 23, c: 4, f: 6, s: 1, baseQty: 1, unit: "ถ้วย", tags: [], gi: "low" },
-    { name: "แกงส้มใต้ดอกขจรและอกไก่สับ", kcal: 135, p: 19, c: 7, f: 3.5, s: 1.5, baseQty: 1, unit: "ถ้วย", tags: [], gi: "low" },
-    { name: "อกไก่คั่วพริกขี้หนูสวนใบมะกรูด (ผัดน้ำ)", kcal: 180, p: 27, c: 4, f: 5.5, s: 0.5, baseQty: 1, unit: "จานเล็ก", tags: [], gi: "low" },
-    { name: "ต้มยำไก่บ้านใส่มะขามเปียก (น้ำใส)", kcal: 150, p: 22, c: 5, f: 4.5, s: 1.5, baseQty: 1, unit: "ถ้วย", tags: [], gi: "low" },
-    { name: "ยำยอดมันปูอกไก่ต้มฉีก (น้ำใส)", kcal: 145, p: 21, c: 7, f: 3.5, s: 1.5, baseQty: 1, unit: "จานเล็ก", tags: [], gi: "low" },
-    { name: "แกงเลียงยอดมะรุมและฟักเขียวใส่ไก่สับ", kcal: 120, p: 15, c: 8, f: 3, s: 2, baseQty: 1, unit: "ถ้วย", tags: [], gi: "low" },
-    { name: "ผัดยอดมะระหวานไฟแดงใส่อกไก่สับ", kcal: 115, p: 16, c: 6, f: 3, s: 1.5, baseQty: 1, unit: "จานเล็ก", tags: [], gi: "low" },
-    { name: "สันในหมูนึ่งสมุนไพรใต้", kcal: 175, p: 25, c: 3, f: 6.5, s: 0.5, baseQty: 1, unit: "ชิ้น/ที่", tags: [], gi: "low" },
-    { name: "ผัดเผ็ดอกไก่ใส่กระชายและพริกไทยดำ", kcal: 175, p: 26, c: 5, f: 5, s: 1, baseQty: 1, unit: "จานเล็ก", tags: [], gi: "low" },
-    { name: "ต้มจืดฟักเขียวห่ออกไก่สับ", kcal: 130, p: 18, c: 6, f: 3.5, s: 1.5, baseQty: 1, unit: "ถ้วย", tags: [], gi: "low" },
-    { name: "ผัดสายบัวใส่ไข่และอกไก่สับ", kcal: 155, p: 17, c: 8, f: 5.5, s: 2, baseQty: 1, unit: "จานเล็ก", tags: ["egg", "nut", "wheat"], gi: "low" },
-    { name: "แกงจืดไข่น้ำใส่บวบและอกไก่สับ", kcal: 150, p: 16, c: 6, f: 6.5, s: 1.5, baseQty: 1, unit: "ถ้วย", tags: ["egg", "nut", "wheat"], gi: "low" },
-    { name: "ไข่ต้มสมุนไพรยำมะม่วงเบาอกไก่ฉีก", kcal: 185, p: 22, c: 10, f: 6, s: 2.5, baseQty: 1, unit: "จานเล็ก", tags: ["egg"], gi: "low" },
-    { name: "ผัดพริกแกงเจใส่ถั่วพูและหมูสันใน", kcal: 190, p: 22, c: 9, f: 7, s: 1.5, baseQty: 1, unit: "จานเล็ก", tags: ["nut"], gi: "low" },
-    { name: "แกงเลียงเต้าหู้ขาวและผักรวม", kcal: 135, p: 13, c: 10, f: 4.5, s: 2, baseQty: 1, unit: "ถ้วย", tags: ["nut"], gi: "low" },
-    { name: "ผัดเห็ดรวมเต้าหู้แข็งอกไก่สับ", kcal: 165, p: 21, c: 8, f: 5.5, s: 1.5, baseQty: 1, unit: "จานเล็ก", tags: ["nut", "wheat"], gi: "low" },
-    { name: "แกงส้มใต้หน่อไม้ดองปลากระพง", kcal: 145, p: 22, c: 6, f: 3.5, s: 1.5, baseQty: 1, unit: "ถ้วย", tags: ["seafood"], gi: "low" },
-    { name: "ปลากะพงนึ่งสมุนไพรใต้", kcal: 160, p: 26, c: 3, f: 4.5, s: 0.5, baseQty: 1, unit: "ตัว/ที่", tags: ["seafood"], gi: "low" },
-    { name: "ต้มยำกุ้งน้ำใสใส่เห็ดนางฟ้า", kcal: 130, p: 21, c: 6, f: 2.5, s: 1, baseQty: 1, unit: "ถ้วย", tags: ["seafood"], gi: "low" },
-    { name: "ยำปลาทูย่างใบมะกรูดซอย", kcal: 170, p: 21, c: 6, f: 6.5, s: 1.5, baseQty: 1, unit: "จานเล็ก", tags: ["seafood"], gi: "low" },
-    { name: "ผัดเผ็ดปลาดุกย่างใบยี่หร่า", kcal: 210, p: 23, c: 6, f: 10.5, s: 1, baseQty: 1, unit: "จานเล็ก", tags: ["seafood"], gi: "low" }
+    { name: "ไก่ต้มขมิ้น", kcal: 175, p: 24, c: 3, f: 7, grams: 180, baseQty: 1, unit: "ถ้วย", tags: [], gi: "low" },
+    { name: "ไก่ต้มส้มแขก", kcal: 170, p: 24, c: 4, f: 6, grams: 180, baseQty: 1, unit: "ถ้วย", tags: [], gi: "low" },
+    { name: "แกงเลียงผักรวมไก่สับ/เห็ดรวม", kcal: 120, p: 14, c: 11, f: 2, grams: 200, baseQty: 1, unit: "ถ้วย", tags: ["seafood"], gi: "low" },
+    { name: "ต้มแซ่บกระดูกอ่อนหมู/อกไก่", kcal: 170, p: 21, c: 5, f: 7, grams: 180, baseQty: 1, unit: "ถ้วย", tags: [], gi: "low" },
+    { name: "คั่วกลิ้งอกไก่สับ/หมูสันใน", kcal: 205, p: 25, c: 6, f: 9, grams: 130, baseQty: 1, unit: "จานเล็ก", tags: ["seafood"], gi: "low" },
+    { name: "ผัดสะตออกไก่", kcal: 215, p: 22, c: 12, f: 9, grams: 140, baseQty: 1, unit: "จานเล็ก", tags: ["seafood"], gi: "med" },
+    { name: "ผักกูดผัดพริกกระเทียม", kcal: 110, p: 4, c: 8, f: 7, grams: 130, baseQty: 1, unit: "จานเล็ก", tags: [], gi: "low" },
+    { name: "ผัดเผ็ดไก่บ้าน", kcal: 200, p: 23, c: 7, f: 9, grams: 140, baseQty: 1, unit: "จานเล็ก", tags: ["seafood"], gi: "low" },
+    { name: "ยำมะม่วงเบาไก่ฉีก", kcal: 170, p: 20, c: 14, f: 4, grams: 160, baseQty: 1, unit: "จาน", tags: ["nut"], gi: "low" },
+    { name: "ไก่ย่างขมิ้น (ลอกหนัง)", kcal: 190, p: 28, c: 3, f: 7, grams: 120, baseQty: 1, unit: "ชิ้นกลาง", tags: [], gi: "low" },
+    { name: "แกงจืดไข่น้ำ", kcal: 140, p: 11, c: 4, f: 9, grams: 180, baseQty: 1, unit: "ถ้วย", tags: ["egg"], gi: "low" },
+    { name: "ใบเหลียงผัดไข่", kcal: 200, p: 11, c: 8, f: 14, grams: 130, baseQty: 1, unit: "จานเล็ก", tags: ["nut", "wheat"], gi: "low" },
+    { name: "แกงจืดเต้าหู้หมูสับ/อกไก่สับ", kcal: 140, p: 16, c: 5, f: 6, grams: 190, baseQty: 1, unit: "ถ้วย", tags: ["nut", "wheat"], gi: "low" },
+    { name: "แกงป่าไก่/หมูสันใน", kcal: 150, p: 21, c: 7, f: 4, grams: 190, baseQty: 1, unit: "ถ้วย", tags: ["nut"], gi: "low" },
+    { name: "หมูย่างตรัง (ส่วนเนื้อแดง)", kcal: 225, p: 24, c: 9, f: 10, grams: 120, baseQty: 6, unit: "ชิ้นพอดีคำ", tags: ["nut", "wheat"], gi: "med" },
+    { name: "ต้มจืดตำลึงหมูสับ/อกไก่สับ", kcal: 120, p: 15, c: 4, f: 5, grams: 190, baseQty: 1, unit: "ถ้วย", tags: [], gi: "low" },
+    { name: "ต้มยำไก่บ้านน้ำใส/ต้มยำอกไก่", kcal: 145, p: 22, c: 5, f: 4, grams: 190, baseQty: 1, unit: "ถ้วย", tags: [], gi: "low" },
+    { name: "ไก่รวนเค็ม/ไก่รวนตะไคร้", kcal: 185, p: 25, c: 3, f: 8, grams: 120, baseQty: 1, unit: "จานเล็ก", tags: [], gi: "low" },
+    { name: "ลาบไก่/ลาบหมูสับ", kcal: 165, p: 22, c: 6, f: 6, grams: 150, baseQty: 1, unit: "จาน", tags: [], gi: "low" },
+    { name: "ผักบวบใส่ไก่", kcal: 115, p: 13, c: 7, f: 4, grams: 150, baseQty: 1, unit: "จานเล็ก", tags: [], gi: "low" },
+    { name: "ผัดผักบุ้งไฟแดง", kcal: 95, p: 3, c: 7, f: 6, grams: 130, baseQty: 1, unit: "จานเล็ก", tags: [], gi: "low" },
+    { name: "ต้มมะระยัดไส้อกไก่สับ", kcal: 155, p: 19, c: 6, f: 6, grams: 180, baseQty: 2, unit: "ท่อน", tags: [], gi: "low" },
+    { name: "ไข่ตุ๋นทรงเครื่องอกไก่สับ", kcal: 140, p: 16, c: 3, f: 7, grams: 150, baseQty: 1, unit: "ถ้วย", tags: ["egg"], gi: "low" },
+    { name: "ชะอมชุบไข่ทอดไร้น้ำมัน", kcal: 130, p: 10, c: 5, f: 8, grams: 100, baseQty: 3, unit: "ชิ้นสี่เหลี่ยม", tags: ["egg"], gi: "low" },
+    { name: "ผัดพริกแกงอกไก่ใส่ถั่วฝักยาว", kcal: 195, p: 22, c: 9, f: 8, grams: 140, baseQty: 1, unit: "จานเล็ก", tags: ["nut"], gi: "low" },
+    { name: "ผัดถั่วงอกเต้าหู้ขาวอกไก่สับ", kcal: 150, p: 17, c: 7, f: 6, grams: 150, baseQty: 1, unit: "จานเล็ก", tags: ["nut", "wheat"], gi: "low" },
+    { name: "ไก่ผัดขิง", kcal: 165, p: 22, c: 6, f: 6, grams: 140, baseQty: 1, unit: "จานเล็ก", tags: ["nut", "wheat"], gi: "low" },
+    { name: "ต้มส้มหมูสันในใส่ขมิ้นและมะกรูด", kcal: 165, p: 23, c: 4, f: 6, grams: 180, baseQty: 1, unit: "ถ้วย", tags: [], gi: "low" },
+    { name: "แกงส้มใต้ดอกขจรและอกไก่สับ", kcal: 135, p: 19, c: 7, f: 3.5, grams: 200, baseQty: 1, unit: "ถ้วย", tags: [], gi: "low" },
+    { name: "อกไก่คั่วพริกขี้หนูสวนใบมะกรูด (ผัดน้ำ)", kcal: 180, p: 27, c: 4, f: 5.5, grams: 130, baseQty: 1, unit: "จานเล็ก", tags: [], gi: "low" },
+    { name: "ต้มยำไก่บ้านใส่มะขามเปียก (น้ำใส)", kcal: 150, p: 22, c: 5, f: 4.5, grams: 190, baseQty: 1, unit: "ถ้วย", tags: [], gi: "low" },
+    { name: "ยำยอดมันปูอกไก่ต้มฉีก (น้ำใส)", kcal: 145, p: 21, c: 7, f: 3.5, grams: 150, baseQty: 1, unit: "จานเล็ก", tags: [], gi: "low" },
+    { name: "แกงเลียงยอดมะรุมและฟักเขียวใส่ไก่สับ", kcal: 120, p: 15, c: 8, f: 3, grams: 200, baseQty: 1, unit: "ถ้วย", tags: [], gi: "low" },
+    { name: "ผัดยอดมะระหวานไฟแดงใส่อกไก่สับ", kcal: 115, p: 16, c: 6, f: 3, grams: 140, baseQty: 1, unit: "จานเล็ก", tags: [], gi: "low" },
+    { name: "สันในหมูนึ่งสมุนไพรใต้", kcal: 175, p: 25, c: 3, f: 6.5, grams: 120, baseQty: 1, unit: "ชิ้น/ที่", tags: [], gi: "low" },
+    { name: "ผัดเผ็ดอกไก่ใส่กระชายและพริกไทยดำ", kcal: 175, p: 26, c: 5, f: 5, grams: 140, baseQty: 1, unit: "จานเล็ก", tags: [], gi: "low" },
+    { name: "ต้มจืดฟักเขียวห่ออกไก่สับ", kcal: 130, p: 18, c: 6, f: 3.5, grams: 190, baseQty: 1, unit: "ถ้วย", tags: [], gi: "low" },
+    { name: "ผัดสายบัวใส่ไข่และอกไก่สับ", kcal: 155, p: 17, c: 8, f: 5.5, grams: 150, baseQty: 1, unit: "จานเล็ก", tags: ["egg", "nut", "wheat"], gi: "low" },
+    { name: "แกงจืดไข่น้ำใส่บวบและอกไก่สับ", kcal: 150, p: 16, c: 6, f: 6.5, grams: 190, baseQty: 1, unit: "ถ้วย", tags: ["egg", "nut", "wheat"], gi: "low" },
+    { name: "ไข่ต้มสมุนไพรยำมะม่วงเบาอกไก่ฉีก", kcal: 185, p: 22, c: 10, f: 6, grams: 160, baseQty: 1, unit: "จานเล็ก", tags: ["egg"], gi: "low" },
+    { name: "ผัดพริกแกงเจใส่ถั่วพูและหมูสันใน", kcal: 190, p: 22, c: 9, f: 7, grams: 140, baseQty: 1, unit: "จานเล็ก", tags: ["nut"], gi: "low" },
+    { name: "แกงเลียงเต้าหู้ขาวและผักรวม", kcal: 135, p: 13, c: 10, f: 4.5, grams: 200, baseQty: 1, unit: "ถ้วย", tags: ["nut"], gi: "low" },
+    { name: "ผัดเห็ดรวมเต้าหู้แข็งอกไก่สับ", kcal: 165, p: 21, c: 8, f: 5.5, grams: 150, baseQty: 1, unit: "จานเล็ก", tags: ["nut", "wheat"], gi: "low" },
+    { name: "แกงส้มใต้หน่อไม้ดองปลากระพง", kcal: 145, p: 22, c: 6, f: 3.5, grams: 200, baseQty: 1, unit: "ถ้วย", tags: ["seafood"], gi: "low" },
+    { name: "ปลากะพงนึ่งสมุนไพรใต้", kcal: 160, p: 26, c: 3, f: 4.5, grams: 140, baseQty: 1, unit: "ตัว/ที่", tags: ["seafood"], gi: "low" },
+    { name: "ต้มยำกุ้งน้ำใสใส่เห็ดนางฟ้า", kcal: 130, p: 21, c: 6, f: 2.5, grams: 190, baseQty: 1, unit: "ถ้วย", tags: ["seafood"], gi: "low" },
+    { name: "ยำปลาทูย่างใบมะกรูดซอย", kcal: 170, p: 21, c: 6, f: 6.5, grams: 140, baseQty: 1, unit: "จานเล็ก", tags: ["seafood"], gi: "low" },
+    { name: "ผัดเผ็ดปลาดุกย่างใบยี่หร่า", kcal: 210, p: 23, c: 6, f: 10.5, grams: 140, baseQty: 1, unit: "จานเล็ก", tags: ["seafood"], gi: "low" }
   ],
   side: [
-    { name: "ข้าวกล้องหอมมะลิ", kcal: 80, p: 2, c: 17, f: 0.5, baseQty: 1, unit: "ทัพพี", tags: [], gi: "low" },
-    { name: "ข้าวไรซ์เบอร์รี่", kcal: 80, p: 2, c: 17, f: 0.5, baseQty: 1, unit: "ทัพพี", tags: [], gi: "low" },
-    { name: "ข้าวสังข์หยด", kcal: 80, p: 2, c: 17, f: 0.5, baseQty: 1, unit: "ทัพพี", tags: [], gi: "low" },
-    { name: "ข้าวกข43", kcal: 80, p: 1.5, c: 18, f: 0.3, baseQty: 1, unit: "ทัพพี", tags: [], gi: "low" },
-    { name: "ข้าวโอ๊ตหุงสุก", kcal: 70, p: 2.5, c: 13, f: 1, baseQty: 1, unit: "ทัพพี", tags: [], gi: "low" },
-    { name: "ข้าวบาร์เลย์", kcal: 75, p: 2, c: 16, f: 0.4, baseQty: 1, unit: "ทัพพี", tags: ["wheat"], gi: "low" },
-    { name: "ข้าวหอมมะลิ", kcal: 80, p: 1.5, c: 18, f: 0.2, baseQty: 1, unit: "ทัพพี", tags: [], gi: "high" }
+    { name: "ข้าวกล้องหอมมะลิ", kcal: 80, p: 2, c: 17, f: 0.5, grams: 60, baseQty: 1, unit: "ทัพพี", tags: [], gi: "low" },
+    { name: "ข้าวไรซ์เบอร์รี่", kcal: 80, p: 2, c: 17, f: 0.5, grams: 60, baseQty: 1, unit: "ทัพพี", tags: [], gi: "low" },
+    { name: "ข้าวสังข์หยด", kcal: 80, p: 2, c: 17, f: 0.5, grams: 60, baseQty: 1, unit: "ทัพพี", tags: [], gi: "low" },
+    { name: "ข้าวกข43", kcal: 80, p: 1.5, c: 18, f: 0.3, grams: 60, baseQty: 1, unit: "ทัพพี", tags: [], gi: "low" },
+    { name: "ข้าวโอ๊ตหุงสุก", kcal: 70, p: 2.5, c: 13, f: 1, grams: 60, baseQty: 1, unit: "ทัพพี", tags: [], gi: "low" },
+    { name: "ข้าวบาร์เลย์", kcal: 75, p: 2, c: 16, f: 0.4, grams: 60, baseQty: 1, unit: "ทัพพี", tags: ["wheat"], gi: "low" },
+    { name: "ข้าวหอมมะลิ", kcal: 80, p: 1.5, c: 18, f: 0.2, grams: 60, baseQty: 1, unit: "ทัพพี", tags: [], gi: "high" }
   ],
   veg: [
-    { name: "ผักเหนาะ", kcal: 40, p: 2, c: 8, f: 0.3, baseQty: 1, unit: "จานเคียง", tags: [], gi: "low" },
-    { name: "แตงกวา", kcal: 15, p: 0.5, c: 3, f: 0.1, baseQty: 1, unit: "ลูกกลาง", tags: [], gi: "low" },
-    { name: "ใบบัวบก", kcal: 35, p: 1.5, c: 6, f: 0.3, baseQty: 1, unit: "กำมือ", tags: [], gi: "low" },
-    { name: "มะเขือเปราะ", kcal: 25, p: 1, c: 5, f: 0.2, baseQty: 3, unit: "ลูก", tags: [], gi: "low" },
-    { name: "ผักกูด (ลวก/สด)", kcal: 25, p: 2, c: 4, f: 0.2, baseQty: 1, unit: "กำมือ", tags: [], gi: "low" },
-    { name: "ใบเหลียง (ลวก/สด)", kcal: 50, p: 3.5, c: 7, f: 0.5, baseQty: 1, unit: "ถ้วยเล็ก", tags: [], gi: "low" },
-    { name: "ยอดมะม่วงหิมพานต์", kcal: 50, p: 2, c: 9, f: 0.5, baseQty: 1, unit: "กำมือ", tags: ["nut"], gi: "low" },
-    { name: "ยอดมันปู/ยอดทำมัง", kcal: 50, p: 2, c: 9, f: 0.4, baseQty: 1, unit: "กำมือ", tags: [], gi: "low" },
-    { name: "ปลีกล้วย/หัวปลีซอย", kcal: 35, p: 1.5, c: 7, f: 0.2, baseQty: 1, unit: "ถ้วยเล็ก", tags: [], gi: "low" },
-    { name: "หน่อไม้ต้ม", kcal: 25, p: 1.5, c: 4, f: 0.2, baseQty: 3, unit: "ชิ้น", tags: [], gi: "low" },
-    { name: "มะระขี้นกลวก", kcal: 20, p: 1, c: 4, f: 0.1, baseQty: 3, unit: "ลูก", tags: [], gi: "low" },
-    { name: "ถั่วฝักยาว", kcal: 30, p: 2, c: 6, f: 0.2, baseQty: 3, unit: "ฝัก", tags: ["nut"], gi: "low" },
-    { name: "ถั่วพู", kcal: 30, p: 2.5, c: 5, f: 0.3, baseQty: 4, unit: "ฝัก", tags: ["nut"], gi: "low" },
-    { name: "สะตอ (เมล็ดสด/เผา)", kcal: 120, p: 7, c: 16, f: 3, baseQty: 12, unit: "เมล็ด", tags: ["nut"], gi: "med" },
-    { name: "ลูกเนียง (สด/ต้ม)", kcal: 135, p: 6, c: 25, f: 1, baseQty: 3, unit: "ลูก", tags: ["nut"], gi: "med" },
-    { name: "ยอดชะอมสด", kcal: 18, p: 2, c: 2.5, f: 0.2, s: 0.6, baseQty: 30, unit: "กรัม", tags: [], gi: "low" },
-    { name: "ผักกาดขาวลวก", kcal: 12, p: 0.8, c: 2, f: 0.1, s: 1, baseQty: 80, unit: "กรัม", tags: [], gi: "low" },
-    { name: "มะเขือยาวลวก", kcal: 18, p: 0.7, c: 4, f: 0.1, s: 1.8, baseQty: 70, unit: "กรัม", tags: [], gi: "low" }
+    { name: "ผักเหนาะ", kcal: 40, p: 2, c: 8, f: 0.3, grams: 80, baseQty: 1, unit: "จานเคียง", tags: [], gi: "low" },
+    { name: "แตงกวา", kcal: 15, p: 0.5, c: 3, f: 0.1, grams: 90, baseQty: 1, unit: "ลูกกลาง", tags: [], gi: "low" },
+    { name: "ใบบัวบก", kcal: 35, p: 1.5, c: 6, f: 0.3, grams: 60, baseQty: 1, unit: "กำมือ", tags: [], gi: "low" },
+    { name: "มะเขือเปราะ", kcal: 25, p: 1, c: 5, f: 0.2, grams: 75, baseQty: 3, unit: "ลูก", tags: [], gi: "low" },
+    { name: "ผักกูด (ลวก/สด)", kcal: 25, p: 2, c: 4, f: 0.2, grams: 70, baseQty: 1, unit: "กำมือ", tags: [], gi: "low" },
+    { name: "ใบเหลียง (ลวก/สด)", kcal: 50, p: 3.5, c: 7, f: 0.5, grams: 60, baseQty: 1, unit: "ถ้วยเล็ก", tags: [], gi: "low" },
+    { name: "ยอดมะม่วงหิมพานต์", kcal: 50, p: 2, c: 9, f: 0.5, grams: 50, baseQty: 1, unit: "กำมือ", tags: ["nut"], gi: "low" },
+    { name: "ยอดมันปู/ยอดทำมัง", kcal: 50, p: 2, c: 9, f: 0.4, grams: 50, baseQty: 1, unit: "กำมือ", tags: [], gi: "low" },
+    { name: "ปลีกล้วย/หัวปลีซอย", kcal: 35, p: 1.5, c: 7, f: 0.2, grams: 80, baseQty: 1, unit: "ถ้วยเล็ก", tags: [], gi: "low" },
+    { name: "หน่อไม้ต้ม", kcal: 25, p: 1.5, c: 4, f: 0.2, grams: 80, baseQty: 3, unit: "ชิ้น", tags: [], gi: "low" },
+    { name: "มะระขี้นกลวก", kcal: 20, p: 1, c: 4, f: 0.1, grams: 75, baseQty: 3, unit: "ลูก", tags: [], gi: "low" },
+    { name: "ถั่วฝักยาว", kcal: 30, p: 2, c: 6, f: 0.2, grams: 60, baseQty: 3, unit: "ฝัก", tags: ["nut"], gi: "low" },
+    { name: "ถั่วพู", kcal: 30, p: 2.5, c: 5, f: 0.3, grams: 60, baseQty: 4, unit: "ฝัก", tags: ["nut"], gi: "low" },
+    { name: "สะตอ (เมล็ดสด/เผา)", kcal: 120, p: 7, c: 16, f: 3, grams: 70, baseQty: 12, unit: "เมล็ด", tags: ["nut"], gi: "med" },
+    { name: "ลูกเนียง (สด/ต้ม)", kcal: 135, p: 6, c: 25, f: 1, grams: 90, baseQty: 3, unit: "ลูก", tags: ["nut"], gi: "med" },
+    { name: "ยอดชะอมสด", kcal: 18, p: 2, c: 2.5, f: 0.2, grams: 30, baseQty: 30, unit: "กรัม", tags: [], gi: "low" },
+    { name: "ผักกาดขาวลวก", kcal: 12, p: 0.8, c: 2, f: 0.1, grams: 80, baseQty: 80, unit: "กรัม", tags: [], gi: "low" },
+    { name: "มะเขือยาวลวก", kcal: 18, p: 0.7, c: 4, f: 0.1, grams: 70, baseQty: 70, unit: "กรัม", tags: [], gi: "low" }
   ],
   snack: [
-    { name: "ฝรั่งกิมจูสด", kcal: 45, p: 1, c: 10, f: 0.3, baseQty: 0.5, unit: "ลูก", tags: [], typeTag: "fruit" },
-    { name: "ชมพู่ทับทิมจันทร์", kcal: 30, p: 0.5, c: 7, f: 0.1, baseQty: 1, unit: "ลูก", tags: [], typeTag: "fruit" },
-    { name: "แตงโม", kcal: 30, p: 0.5, c: 7.5, f: 0.1, baseQty: 6, unit: "ชิ้นพอดีคำ", tags: [], typeTag: "fruit" },
-    { name: "ส้มโอ", kcal: 42, p: 0.8, c: 10, f: 0.1, baseQty: 2, unit: "กลีบ", tags: [], typeTag: "fruit" },
-    { name: "สับปะรด", kcal: 42, p: 0.4, c: 11, f: 0.1, baseQty: 5, unit: "ชิ้นพอดีคำ", tags: ["milk"], typeTag: "fruit" },
-    { name: "มังคุด", kcal: 65, p: 0.5, c: 16, f: 0.2, baseQty: 3, unit: "ลูก", tags: [], typeTag: "fruit" },
-    { name: "มะละกอสุก", kcal: 42, p: 0.5, c: 10.5, f: 0.1, baseQty: 6, unit: "ชิ้นพอดีคำ", tags: [], typeTag: "fruit" },
-    { name: "ลองกอง", kcal: 62, p: 0.8, c: 15, f: 0.2, baseQty: 6, unit: "ลูก", tags: [], typeTag: "fruit" },
-    { name: "กล้วยน้ำว้า", kcal: 100, p: 1.2, c: 24, f: 0.3, baseQty: 1, unit: "ผล", tags: [], typeTag: "fruit" },
-    { name: "เฉาก๊วยโบราณ", kcal: 65, p: 0.5, c: 16, f: 0, baseQty: 1, unit: "ถ้วยเล็ก", tags: [], typeTag: "dessert" },
-    { name: "ลูกชก/ลูกจากลอยแก้ว", kcal: 70, p: 0.5, c: 17, f: 0, baseQty: 1, unit: "ถ้วยเล็ก", tags: [], typeTag: "dessert" },
-    { name: "เมี่ยงคำ", kcal: 95, p: 3, c: 13, f: 3.5, baseQty: 3, unit: "คำ", tags: ["nut"], typeTag: "snack" },
-    { name: "ขนมจาก (ปิ้ง)", kcal: 85, p: 1, c: 16, f: 2, baseQty: 2, unit: "ห่อ", tags: [], typeTag: "dessert" },
-    { name: "ข้าวต้มมัดไส้กล้วย", kcal: 110, p: 2, c: 19, f: 3, baseQty: 1, unit: "มัดเล็ก", tags: ["nut"], typeTag: "dessert" },
-    { name: "ขนมครกใบเตย/ขนมเขียว", kcal: 115, p: 1.5, c: 20, f: 3.5, baseQty: 3, unit: "ชิ้น", tags: [], typeTag: "dessert" },
-    { name: "ไก่สะเต๊ะ", kcal: 120, p: 14, c: 4, f: 5, baseQty: 3, unit: "ไม้", tags: ["nut"], typeTag: "protein_snack" },
-    { name: "แก้วมังกรเนื้อขาว", kcal: 60, p: 1.2, c: 13.5, f: 0.2, s: 9, baseQty: 150, unit: "กรัม", tags: [], gi: "medium" },
-    { name: "พุทราสด", kcal: 75, p: 1.2, c: 19, f: 0.2, s: 14, baseQty: 100, unit: "กรัม", tags: [], gi: "medium" },
-    { name: "วุ้นมะพร้าวอ่อน (ไม่ใส่น้ำเชื่อม/กะทิ)", kcal: 55, p: 0.5, c: 13, f: 0.2, s: 7, baseQty: 120, unit: "กรัม", tags: [], gi: "low" }
+    { name: "ฝรั่งกิมจูสด", kcal: 45, p: 1, c: 10, f: 0.3, grams: 110, baseQty: 0.5, unit: "ลูก", tags: [], typeTag: "fruit", gi: "low" },
+    { name: "ชมพู่ทับทิมจันทร์", kcal: 30, p: 0.5, c: 7, f: 0.1, grams: 100, baseQty: 1, unit: "ลูก", tags: [], typeTag: "fruit", gi: "low" },
+    { name: "แตงโม", kcal: 30, p: 0.5, c: 7.5, f: 0.1, grams: 110, baseQty: 6, unit: "ชิ้นพอดีคำ", tags: [], typeTag: "fruit", gi: "med" },
+    { name: "ส้มโอ", kcal: 42, p: 0.8, c: 10, f: 0.1, grams: 110, baseQty: 2, unit: "กลีบ", tags: [], typeTag: "fruit", gi: "low" },
+    { name: "สับปะรด", kcal: 42, p: 0.4, c: 11, f: 0.1, grams: 90, baseQty: 5, unit: "ชิ้นพอดีคำ", tags: ["milk"], typeTag: "fruit", gi: "med" },
+    { name: "มังคุด", kcal: 65, p: 0.5, c: 16, f: 0.2, grams: 100, baseQty: 3, unit: "ลูก", tags: [], typeTag: "fruit", gi: "low" },
+    { name: "มะละกอสุก", kcal: 42, p: 0.5, c: 10.5, f: 0.1, grams: 110, baseQty: 6, unit: "ชิ้นพอดีคำ", tags: [], typeTag: "fruit", gi: "med" },
+    { name: "ลองกอง", kcal: 62, p: 0.8, c: 15, f: 0.2, grams: 100, baseQty: 6, unit: "ลูก", tags: [], typeTag: "fruit", gi: "med" },
+    { name: "กล้วยน้ำว้า", kcal: 100, p: 1.2, c: 24, f: 0.3, grams: 80, baseQty: 1, unit: "ผล", tags: [], typeTag: "fruit", gi: "med" },
+    { name: "เฉาก๊วยโบราณ", kcal: 65, p: 0.5, c: 16, f: 0, grams: 120, baseQty: 1, unit: "ถ้วยเล็ก", tags: [], typeTag: "dessert", gi: "low" },
+    { name: "ลูกชก/ลูกจากลอยแก้ว", kcal: 70, p: 0.5, c: 17, f: 0, grams: 120, baseQty: 1, unit: "ถ้วยเล็ก", tags: [], typeTag: "dessert", gi: "med" },
+    { name: "เมี่ยงคำ", kcal: 95, p: 3, c: 13, f: 3.5, grams: 75, baseQty: 3, unit: "คำ", tags: ["nut"], typeTag: "snack", gi: "low" },
+    { name: "ขนมจาก (ปิ้ง)", kcal: 85, p: 1, c: 16, f: 2, grams: 70, baseQty: 2, unit: "ห่อ", tags: [], typeTag: "dessert", gi: "med" },
+    { name: "ข้าวต้มมัดไส้กล้วย", kcal: 110, p: 2, c: 19, f: 3, grams: 80, baseQty: 1, unit: "มัดเล็ก", tags: ["nut"], typeTag: "dessert", gi: "med" },
+    { name: "ขนมครกใบเตย/ขนมเขียว", kcal: 115, p: 1.5, c: 20, f: 3.5, grams: 75, baseQty: 3, unit: "ชิ้น", tags: [], typeTag: "dessert", gi: "med" },
+    { name: "ไก่สะเต๊ะ", kcal: 120, p: 14, c: 4, f: 5, grams: 90, baseQty: 3, unit: "ไม้", tags: ["nut"], typeTag: "protein_snack", gi: "low" },
+    { name: "แก้วมังกรเนื้อขาว (หั่นชิ้น)", kcal: 60, p: 1.2, c: 13.5, f: 0.2, grams: 150, baseQty: 150, unit: "กรัม", tags: [], typeTag: "fruit", gi: "med" },
+    { name: "พุทราสด", kcal: 75, p: 1.2, c: 19, f: 0.2, grams: 100, baseQty: 100, unit: "กรัม", tags: [], typeTag: "fruit", gi: "med" },
+    { name: "วุ้นมะพร้าวอ่อน (ไม่ใส่น้ำเชื่อม/กะทิ)", kcal: 55, p: 0.5, c: 13, f: 0.2, grams: 120, baseQty: 120, unit: "กรัม", tags: [], typeTag: "dessert", gi: "low" }
   ]
 };
 
-// ฟังก์ชันคัดกรองเมนูจากสารอาหารจริง (p, c, f, kcal, gi) ตามช่วง BMI ของผู้ใช้
 function filterByNutritionProfile(slotType, item, bmiCat) {
   if (bmiCat === 'obese') {
-    // โรคอ้วน: เน้นโปรตีนลีน ไขมันต่ำ แป้งดัชนีน้ำตาลต่ำ เลี่ยงน้ำตาล/ขนมหวาน
     if (slotType === 'main') return item.f <= 8 && item.kcal <= 190 && item.p >= 12;
-    if (slotType === 'side') return item.gi === 'low'; // ตัดข้าวขาวขัดสี (high GI)
-    if (slotType === 'veg') return item.kcal <= 60; // ตัดผักให้พลังงานสูงอย่างสะตอ/ลูกเนียง
-    if (slotType === 'snack') return item.typeTag === 'fruit' && item.c <= 14; // เฉพาะผลไม้น้ำตาลต่ำ
+    if (slotType === 'side') return item.gi === 'low';
+    if (slotType === 'veg') return item.kcal <= 60;
+    if (slotType === 'snack') return item.typeTag === 'fruit' && item.c <= 14;
   }
 
   if (bmiCat === 'over') {
-    // น้ำหนักเกิน: คุมไขมันและคาร์บส่วนเกิน เน้นอิ่มนาน
     if (slotType === 'main') return item.f <= 10 && item.kcal <= 205;
     if (slotType === 'side') return item.gi === 'low';
     if (slotType === 'veg') return item.kcal <= 120;
@@ -1054,14 +1086,12 @@ function filterByNutritionProfile(slotType, item, bmiCat) {
   }
 
   if (bmiCat === 'under') {
-    // น้ำหนักน้อย/ผอมเกิน: ตัดเมนูที่แคลอรีหรือโปรตีนต่ำเกินไป เน้นสร้างมวลกล้ามเนื้อและเพิ่มน้ำหนัก
     if (slotType === 'main') return item.p >= 15 && item.kcal >= 140;
     if (slotType === 'side') return item.kcal >= 75;
     if (slotType === 'veg') return item.kcal >= 25;
     if (slotType === 'snack') return item.kcal >= 45 || item.p >= 3;
   }
 
-  // เกณฑ์สมส่วน (normal): ทานได้หลากหลายครบทุกกลุ่มสารอาหาร
   return true;
 }
 
@@ -1322,41 +1352,49 @@ function runCalc() {
 function formatFoodPortion(type, item, factor) {
   const baseQty = item.baseQty || 1;
   const unit = item.unit || 'ส่วน';
+  const baseGrams = item.grams || 100;
 
   let scaledQty = baseQty * factor;
   if (type === 'veg' && factor < 1) {
-    scaledQty = baseQty; // ผักไม่ต้องลดปริมาณเพื่อให้อิ่มท้อง
+    scaledQty = baseQty;
   }
   if (type === 'main' && currentBmiCategory === 'obese') {
-    scaledQty = baseQty; // กับข้าวหลักของกลุ่ม obese คัดเมนูโปรตีนลีนไว้แล้ว ให้ทานเต็ม 1 หน่วยเพื่อรักษาโปรตีนและมวลกล้ามเนื้อ
+    scaledQty = baseQty;
   }
 
   let displayQty;
-  if (baseQty >= 3) {
+  if (unit === 'กรัม') {
+    displayQty = Math.max(10, Math.round((baseQty * (scaledQty / baseQty)) / 10) * 10);
+  } else if (baseQty >= 3) {
     displayQty = Math.max(1, Math.round(scaledQty));
   } else {
     displayQty = Math.max(0.5, Math.round(scaledQty * 2) / 2);
   }
 
   const ratio = displayQty / baseQty;
+  const adjustedGrams = Math.round(baseGrams * ratio);
   const adjustedKcal = Math.round(item.kcal * ratio);
   const adjP = Math.round(item.p * ratio * 10) / 10;
-  const adjC = Math.round(item.c * ratio * 10) / 10;
   const adjF = Math.round(item.f * ratio * 10) / 10;
+  const adjC = Math.round(item.c * ratio * 10) / 10;
 
-  let extraNote = '';
-  if (type === 'side' && unit === 'ทัพพี') {
-    const grams = Math.round(displayQty * GRAMS_PER_LADLE);
-    extraNote = ` (≈ ${grams} กรัม · 1 ทัพพี = ${GRAMS_PER_LADLE} ก.)`;
-  }
+  const portionText = unit === 'กรัม'
+    ? `ปริมาณเสิร์ฟ: ${displayQty} กรัม`
+    : `ปริมาณเสิร์ฟ: ${displayQty} ${unit} (~${adjustedGrams} กรัม)`;
+
+  const macroHtml = `
+    <span class="m-tag">โปรตีน ${adjP}g</span>
+    <span class="m-tag">ไขมัน ${adjF}g</span>
+    <span class="m-tag">คาร์บ ${adjC}g</span>
+  `;
 
   return {
     kcal: adjustedKcal,
     p: adjP,
-    c: adjC,
     f: adjF,
-    text: `ปริมาณเสิร์ฟ: ${displayQty} ${unit}${extraNote}`,
-    macroText: `โปรตีน ${adjP}g · คาร์บ ${adjC}g · ไขมัน ${adjF}g`
+    c: adjC,
+    text: portionText,
+    macroHtml: macroHtml
   };
 }
 
@@ -1368,13 +1406,13 @@ function updateBentoTotal() {
     (selectedMenus.snack.kcal || 0);
 
   const sumP = Math.round(((selectedMenus.main.p || 0) + (selectedMenus.side.p || 0) + (selectedMenus.veg.p || 0) + (selectedMenus.snack.p || 0)) * 10) / 10;
-  const sumC = Math.round(((selectedMenus.main.c || 0) + (selectedMenus.side.c || 0) + (selectedMenus.veg.c || 0) + (selectedMenus.snack.c || 0)) * 10) / 10;
   const sumF = Math.round(((selectedMenus.main.f || 0) + (selectedMenus.side.f || 0) + (selectedMenus.veg.f || 0) + (selectedMenus.snack.f || 0)) * 10) / 10;
+  const sumC = Math.round(((selectedMenus.main.c || 0) + (selectedMenus.side.c || 0) + (selectedMenus.veg.c || 0) + (selectedMenus.snack.c || 0)) * 10) / 10;
 
   document.getElementById('bentoTotalKcal').innerText = `รวมทั้งชุด: ${sumKcal} kcal`;
-  document.getElementById('sumProtein').innerText = `โปรตีนรวม: ${sumP}g`;
-  document.getElementById('sumCarbs').innerText = `คาร์บรวม: ${sumC}g`;
-  document.getElementById('sumFat').innerText = `ไขมันรวม: ${sumF}g`;
+  document.getElementById('sumProtein').innerText = `${sumP}g`;
+  document.getElementById('sumFat').innerText = `${sumF}g`;
+  document.getElementById('sumCarbs').innerText = `${sumC}g`;
 }
 
 function spinSlot(type) {
@@ -1383,12 +1421,11 @@ function spinSlot(type) {
     filterByNutritionProfile(type, item, currentBmiCategory)
   );
 
-  // Fallback กรณีผู้ใช้ติ๊กแพ้อาหารหลายอย่างพร้อมกันจนตัวเลือกในเกณฑ์แคบเกินไป
   if (!list.length) {
     list = menuPool[type].filter(item => !item.tags.some(t => userAllergies.includes(t)));
   }
 
-  const safeList = list.length ? list : [{ name: 'ไก่ต้มขมิ้น', kcal: 175, p: 24, c: 3, f: 7, baseQty: 1, unit: 'ถ้วย', tags: [] }];
+  const safeList = list.length ? list : [{ name: 'ไก่ต้มขมิ้น', kcal: 175, p: 24, c: 3, f: 7, grams: 180, baseQty: 1, unit: 'ถ้วย', tags: [] }];
   const picked = safeList[Math.floor(Math.random() * safeList.length)];
 
   const portionInfo = formatFoodPortion(type, picked, portionFactor);
@@ -1397,30 +1434,30 @@ function spinSlot(type) {
     name: picked.name,
     kcal: portionInfo.kcal,
     p: portionInfo.p,
-    c: portionInfo.c,
-    f: portionInfo.f
+    f: portionInfo.f,
+    c: portionInfo.c
   };
 
   if (type === 'main') {
     document.getElementById('fMain').innerText = picked.name;
     document.getElementById('kMain').innerText = `${portionInfo.kcal} kcal`;
     document.getElementById('pMain').innerText = portionInfo.text;
-    document.getElementById('mMain').innerText = portionInfo.macroText;
+    document.getElementById('mMain').innerHTML = portionInfo.macroHtml;
   } else if (type === 'side') {
     document.getElementById('fSide').innerText = picked.name;
     document.getElementById('kSide').innerText = `${portionInfo.kcal} kcal`;
     document.getElementById('pSide').innerText = portionInfo.text;
-    document.getElementById('mSide').innerText = portionInfo.macroText;
+    document.getElementById('mSide').innerHTML = portionInfo.macroHtml;
   } else if (type === 'veg') {
     document.getElementById('fVeg').innerText = picked.name;
     document.getElementById('kVeg').innerText = `${portionInfo.kcal} kcal`;
     document.getElementById('pVeg').innerText = portionInfo.text;
-    document.getElementById('mVeg').innerText = portionInfo.macroText;
+    document.getElementById('mVeg').innerHTML = portionInfo.macroHtml;
   } else if (type === 'snack') {
     document.getElementById('fSnack').innerText = picked.name;
     document.getElementById('kSnack').innerText = `${portionInfo.kcal} kcal`;
     document.getElementById('pSnack').innerText = portionInfo.text;
-    document.getElementById('mSnack').innerText = portionInfo.macroText;
+    document.getElementById('mSnack').innerHTML = portionInfo.macroHtml;
   }
 
   updateBentoTotal();
@@ -1434,7 +1471,7 @@ function getCleanKeyword(type) {
   const raw = (selectedMenus[type] && selectedMenus[type].name) ? selectedMenus[type].name : '';
   if (!raw) return 'อาหารคลีน';
   const mainPart = raw.split('+')[0].split('/')[0].trim();
-  return mainPart.replace(/\(.*?\)/g, '').replace(/\d+(\.\d+)?\s*(ทัพพี|ฟอง|จับ|ลูก|ชิ้น|กำมือ)/g, '').trim();
+  return mainPart.replace(/\(.*?\)/g, '').replace(/\d+(\.\d+)?\s*(ทัพพี|ฟอง|จับ|ลูก|ชิ้น|กำมือ|กรัม)/g, '').trim();
 }
 
 function openDishMap(type) {
